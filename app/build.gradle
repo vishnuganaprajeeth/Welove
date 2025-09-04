@@ -1,23 +1,36 @@
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.google.gms.google.services)
+    alias(libs.plugins.google.android.libraries.mapsplatform.secrets.gradle.plugin)
 }
 android {
     namespace 'in.Welove'
     compileSdk 34
+
     defaultConfig {
         applicationId "in.Welove"
-        minSdk 24
+        minSdk 28
         targetSdk 34
-        versionCode 102
-        versionName "2.3"
+        versionCode 1
+        versionName "1.2.0"
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
     }
+
+    signingConfigs {
+        release {
+            storeFile file('"C:\\Users\\visha\\AndroidStudioProjects\\WeLove2\\app\\my-release-key.keystore"')
+            storePassword '123123'
+            keyAlias 'my-key-alias'
+            keyPassword '123123'
+        }
+    }
+
     buildTypes {
         release {
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            signingConfig signingConfigs.release
         }
     }
     compileOptions {
@@ -28,7 +41,12 @@ android {
         enabled=true
     }
     packagingOptions {
-        exclude 'META-INF/DEPENDENCIES'
+        resources {
+            excludes += ['META-INF/DEPENDENCIES']
+        }
+    }
+    buildFeatures {
+        viewBinding true
     }
 }
 dependencies {
@@ -55,7 +73,6 @@ dependencies {
     implementation 'de.hdodenhof:circleimageview:3.1.0'
     implementation 'com.google.android.gms:play-services-auth:20.5.0'
     implementation 'com.google.android.gms:play-services-location:21.0.1'
-    implementation 'com.theartofdev.edmodo:android-image-cropper:2.8.0'
     implementation 'com.github.bumptech.glide:glide:4.13.2'
     annotationProcessor 'com.github.bumptech.glide:compiler:4.13.2'
     implementation 'androidx.core:core-ktx:1.10.1'
@@ -76,7 +93,6 @@ dependencies {
     implementation 'com.google.auth:google-auth-library-oauth2-http:1.19.0'
     implementation 'com.google.guava:guava:31.1-jre'
     implementation 'com.android.volley:volley:1.2.1'
-    implementation 'com.github.ZEGOCLOUD:zego_uikit_prebuilt_call_android:+'
     implementation 'com.google.android.material:material:1.9.0'
     implementation("com.google.android.gms:play-services-ads:23.3.0")
     implementation 'com.squareup.retrofit2:retrofit:2.9.0'
@@ -92,5 +108,9 @@ dependencies {
     implementation "androidx.work:work-runtime-ktx:2.7.1"
     implementation 'com.google.android.play:app-update:2.1.0'
     implementation 'com.android.billingclient:billing:6.0.1'
-
+    implementation 'com.google.android.gms:play-services-maps:18.1.0'
+    implementation 'com.google.android.gms:play-services-location:21.0.1'
+    implementation 'com.google.mlkit:face-detection:16.1.7'
+    implementation 'com.github.yalantis:ucrop:2.2.8'
+    implementation 'com.github.3llomi:RecordView:3.1.3'
 }

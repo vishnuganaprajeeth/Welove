@@ -163,8 +163,6 @@ public class MainActivity extends BaseActivity {
                                 userData.put("email", email);
                                 userData.put("name", user.getDisplayName());
                                 userData.put("completeprofile",false);
-                                userData.put("imageurl", "https://firebasestorage.googleapis.com/v0/b/welove-f8e77.appspot.com/o/20241001_113735.png?alt=media&token=3d22facb-09c7-46f2-b971-3f680971d261");
-
                                 database.getReference().child("users").child(user.getUid()).setValue(userData)
                                         .addOnCompleteListener(task -> {
                                             if (task.isSuccessful()) {

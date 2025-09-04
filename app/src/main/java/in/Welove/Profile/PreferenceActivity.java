@@ -211,7 +211,6 @@ public class PreferenceActivity extends BaseActivity {
         preferences.put(databaseKey, isHidden);
 
         databaseReference.updateChildren(preferences)
-                .addOnSuccessListener(aVoid -> Toast.makeText(PreferenceActivity.this, "Preferences updated successfully", Toast.LENGTH_SHORT).show())
                 .addOnFailureListener(e -> Toast.makeText(PreferenceActivity.this, "Failed to update preferences: " + e.getMessage(), Toast.LENGTH_SHORT).show());
     }
 

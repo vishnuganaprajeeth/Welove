@@ -7,19 +7,13 @@ import android.net.Network;
 import android.net.NetworkCapabilities;
 import android.os.Bundle;
 import android.util.Log;
-import android.view.Gravity;
-import android.view.View;
-import android.view.ViewGroup;
-import android.view.animation.AnimationUtils;
 import android.widget.Button;
 import android.widget.ImageView;
-import android.widget.PopupWindow;
 import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.appcompat.widget.Toolbar;
-import androidx.fragment.app.FragmentActivity;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.LinearSnapHelper;
 import androidx.recyclerview.widget.RecyclerView;
@@ -34,21 +28,26 @@ import com.google.firebase.database.FirebaseDatabase;
 import com.google.firebase.database.ValueEventListener;
 import com.squareup.picasso.Picasso;
 
+import java.text.ParseException;
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
+import java.util.Locale;
 
 import de.hdodenhof.circleimageview.CircleImageView;
 import in.Welove.Adapter.SubscriptionAdapter;
+import in.Welove.Custome.PopupUtils;
 import in.Welove.Model.SubscriptionItem;
 import in.Welove.Model.User;
 
-public class SubscriptionActivity extends FragmentActivity {
+public class SubscriptionActivity extends  BaseActivity {
 
     private static final String TAG = "SubscriptionActivity";
     private RecyclerView subscriptionRecyclerView;
     private SubscriptionAdapter subscriptionAdapter;
     private List<SubscriptionItem> subscriptionItems;
-    private Button subscribe, pw, pm, p3m, ppw, ppm, pp3m;
+    private Button subscribe;
     private ImageView Info;
     private CircleImageView userPic;
     private TextView nametext, marqueeTextView2;
@@ -74,14 +73,6 @@ public class SubscriptionActivity extends FragmentActivity {
         nametext = findViewById(R.id.username);
         Info = findViewById(R.id.infoo);
 
-        pw = findViewById(R.id.pw);
-        pm = findViewById(R.id.pm);
-        p3m = findViewById(R.id.p3m);
-        ppw = findViewById(R.id.ppw);
-        ppm = findViewById(R.id.ppm);
-        pp3m = findViewById(R.id.pp3m);
-
-        marqueeTextView2.setText("Your Subscription will END SOON!!, please subscribe to maintain uninterrupted services and enjoy.");
         marqueeTextView2.setSelected(true);
 
         LinearLayoutManager layoutManager = new LinearLayoutManager(this, LinearLayoutManager.HORIZONTAL, false);
@@ -113,31 +104,7 @@ public class SubscriptionActivity extends FragmentActivity {
                 Toast.makeText(this, "Subscription plan not available", Toast.LENGTH_SHORT).show();
             }
         });
-        Info.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                showPopupWithAnimation();
-            }
-        });
-        pw.setOnClickListener(v -> {
-            scrollToSubscription("Premium Week");
-        });
-
-        pm.setOnClickListener(v -> {
-            scrollToSubscription("Premium Month");
-        });
-        p3m.setOnClickListener(v -> {
-            scrollToSubscription("Premium 3 Months");
-        });
-        ppw.setOnClickListener(v -> {
-            scrollToSubscription("Premium Plus Week");
-        });
-        ppm.setOnClickListener(v -> {
-            scrollToSubscription("Premium Plus Month");
-        });
-        pp3m.setOnClickListener(v -> {
-            scrollToSubscription("Premium Plus 3 Months");
-        });
+        Info.setOnClickListener(v -> PopupUtils.showPopupWithAnimation(SubscriptionActivity.this));
     }
 
     private void initializeBillingClient() {
@@ -182,10 +149,6 @@ public class SubscriptionActivity extends FragmentActivity {
         skuList.add("premium_3months_1");
         skuList.add("premium_month_1");
         skuList.add("premium_week_1");
-        skuList.add("premium_plus_week_1");
-        skuList.add("premium_plus_month_1");
-        skuList.add("premium_plus_3months_1");
-
         SkuDetailsParams params = SkuDetailsParams.newBuilder()
                 .setSkusList(skuList)
                 .setType(BillingClient.SkuType.SUBS)
@@ -221,56 +184,61 @@ public class SubscriptionActivity extends FragmentActivity {
             Toast.makeText(this, "Error starting purchase flow", Toast.LENGTH_SHORT).show();
         }
     }
-
     private void handlePurchase(Purchase purchase) {
         if (purchase.getPurchaseState() == Purchase.PurchaseState.PURCHASED) {
             Toast.makeText(this, "Subscription purchased successfully!", Toast.LENGTH_SHORT).show();
-            Toast.makeText(this, "Subscription Activated", Toast.LENGTH_SHORT).show();
-            if (!purchase.isAcknowledged()) {
+
+            if (purchase.isAcknowledged()) {
+                updateUserSubscriptionDetails(purchase);
+            } else {
                 AcknowledgePurchaseParams acknowledgePurchaseParams = AcknowledgePurchaseParams.newBuilder()
                         .setPurchaseToken(purchase.getPurchaseToken())
                         .build();
                 billingClient.acknowledgePurchase(acknowledgePurchaseParams, billingResult -> {
                     if (billingResult.getResponseCode() == BillingClient.BillingResponseCode.OK) {
-                        Toast.makeText(this, "Purchase acknowledged", Toast.LENGTH_SHORT).show();
                         updateUserSubscriptionDetails(purchase);
+                    } else {
+                        Toast.makeText(this, "Acknowledgment failed: " + billingResult.getDebugMessage(), Toast.LENGTH_SHORT).show();
                     }
                 });
-            } else {
-                updateUserSubscriptionDetails(purchase);
             }
+        } else {
+            Toast.makeText(this, "Purchase not completed successfully", Toast.LENGTH_SHORT).show();
         }
     }
-
     private void updateUserSubscriptionDetails(Purchase purchase) {
         if (currentUser != null) {
-            String userId = currentUser.getUid();
-            DatabaseReference userRef = FirebaseDatabase.getInstance().getReference("users").child(userId);
+            String currentUserId = currentUser.getUid();
+            DatabaseReference userRef = FirebaseDatabase.getInstance().getReference("users").child(currentUserId);
 
             long startDate = System.currentTimeMillis();
             long endDate = 0;
             boolean isPremium = false;
             boolean isPremiumPlus = false;
             String planType = "";
-
-            if (purchase.getSkus().contains("premium")) {
-                isPremium = true;
-                isPremiumPlus=false;
-                planType = getPlanTypeFromSku(String.valueOf(purchase.getSkus()));
-                endDate = calculateEndDate(startDate, planType);
-            } else if (purchase.getSkus().contains("premium_plus")) {
-                isPremium = false;
-                isPremiumPlus = true;
-                planType = getPlanTypeFromSku(String.valueOf(purchase.getSkus()));
-                endDate = calculateEndDate(startDate, planType);
+            for (String sku : purchase.getSkus()) {
+                if (sku.contains("premium")) {
+                    isPremium = true;
+                    isPremiumPlus = false;  // Ensure Premium Plus is false
+                    planType = getPlanTypeFromSku(sku);
+                    endDate = calculateEndDate(startDate, planType);
+                } else if (sku.contains("premium_plus")) {
+                    isPremium = false;  // Ensure Premium is false
+                    isPremiumPlus = true;
+                    planType = getPlanTypeFromSku(sku);
+                    endDate = calculateEndDate(startDate, planType);
+                }
             }
-            userRef.child("p").setValue(isPremium);
-            userRef.child("pp").setValue(isPremiumPlus);
-            userRef.child("premiumStartDate").setValue(startDate);
-            userRef.child("premiumEndDate").setValue(endDate);
+            SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault());
+            String formattedStartDate = sdf.format(new Date(startDate));
+            String formattedEndDate = sdf.format(new Date(endDate));
+
+            userRef.child("p").setValue(isPremium);           // Premium status
+            userRef.child("pp").setValue(isPremiumPlus);      // Premium Plus status
+            userRef.child("premiumStartDate").setValue(formattedStartDate);   // Formatted start date
+            userRef.child("premiumEndDate").setValue(formattedEndDate);      // Formatted end date
         }
     }
-
     private String getPlanTypeFromSku(String sku) {
         if (sku.contains("week")) {
             return "week";
@@ -281,31 +249,26 @@ public class SubscriptionActivity extends FragmentActivity {
         }
         return "";
     }
-
     private long calculateEndDate(long startDate, String planType) {
-        long endDate = startDate;
-
+        long duration = 0;
         switch (planType) {
             case "week":
-                endDate += 7 * 24 * 60 * 60 * 1000L;
+                duration = 7 * 24 * 60 * 60 * 1000L;  // 1 week in milliseconds
                 break;
             case "month":
-                endDate += 30 * 24 * 60 * 60 * 1000L;
+                duration = 30 * 24 * 60 * 60 * 1000L;  // 1 month in milliseconds
                 break;
             case "3months":
-                endDate += 90 * 24 * 60 * 60 * 1000L;
+                duration = 90 * 24 * 60 * 60 * 1000L;  // 3 months in milliseconds
                 break;
         }
-        return endDate;
+        return startDate + duration;
     }
-
-
     private void handleSubscriptionSelection(int position) {
         Toast.makeText(this, "Selected: " + subscriptionItems.get(position).getPlanName(), Toast.LENGTH_SHORT).show();
         selectedSkuDetails = subscriptionItems.get(position).getSkuDetails();
         Log.d(TAG, "Subscription plan selected: " + subscriptionItems.get(position).getPlanName());
     }
-
     private void fetchUserDetails(String userId) {
         userRef = FirebaseDatabase.getInstance().getReference("users").child(userId);
         userRef.addListenerForSingleValueEvent(new ValueEventListener() {
@@ -313,18 +276,31 @@ public class SubscriptionActivity extends FragmentActivity {
             public void onDataChange(@NonNull DataSnapshot dataSnapshot) {
                 User user = dataSnapshot.getValue(User.class);
                 if (user != null) {
-                    nametext.setText("Hello " + user.getName() + ", become a premium member and enjoy the benefits below.");
+                    String premiumEndDate = user.getPremiumEndDate();
+                    String formattedDate = ""; // Declare outside the try block
+                    try {
+                        SimpleDateFormat inputFormat = new SimpleDateFormat("yyyy-MM-dd");
+                        Date date = inputFormat.parse(premiumEndDate); // Parse the date string
+                        SimpleDateFormat outputFormat = new SimpleDateFormat("dd-MM-yyyy, HH:mm");
+                        formattedDate = outputFormat.format(date);
+                        System.out.println("Formatted Date: " + formattedDate); // Log the formatted date
+                    } catch (ParseException e) {
+                        e.printStackTrace();
+                        formattedDate = "Invalid date"; // Fallback in case of parse failure
+                    }
+                    marqueeTextView2.setText("Your Subscription will END SOON!! " + formattedDate
+                            + ", please subscribe to maintain uninterrupted services and enjoy.");
+                    nametext.setText("Hello " + user.getName()
+                            + ", become a premium member and enjoy the benefits below.");
                     Picasso.get().load(user.getImageurl()).into(userPic);
                 }
             }
-
             @Override
             public void onCancelled(@NonNull DatabaseError databaseError) {
                 Toast.makeText(SubscriptionActivity.this, "Failed to load user details", Toast.LENGTH_SHORT).show();
             }
         });
     }
-
     private void setupSubscriptionItems() {
         subscriptionItems.clear();
 
@@ -358,36 +334,6 @@ public class SubscriptionActivity extends FragmentActivity {
                 "premium_3months_1"
         ));
 
-        subscriptionItems.add(new SubscriptionItem(
-                "Premium Plus Week",
-                "₹199",
-                "• Access to premium plus features for 1 WEEK",
-                "• Unlimited Chats with Matched and Unmatched Users\n• Add Multiple Images\n• Get Visited Profiles\n• Get Liked Profiles\n• Verify Profile",
-                "• Check Out Profiles",
-                "• Video & Voice Call Access",
-                "premium_plus_week_1"
-        ));
-
-        subscriptionItems.add(new SubscriptionItem(
-                "Premium Plus Month",
-                "₹599",
-                "• Access to premium plus features for 1 WEEK",
-                "• Unlimited Chats with Matched and Unmatched Users\n• Add Multiple Images\n• Get Visited Profiles\n• Get Liked Profiles\n• Verify Profile",
-                "• Check Out Profiles",
-                "• Video & Voice Call Access",
-                "premium_plus_month_1"
-        ));
-
-        subscriptionItems.add(new SubscriptionItem(
-                "Premium Plus 3 Months",
-                "₹1599",
-                "• Access to premium plus features for 1 WEEK",
-                "• Unlimited Chats with Matched and Unmatched Users\n• Add Multiple Images\n• Get Visited Profiles\n• Get Liked Profiles\n• Verify Profile",
-                "• Check Out Profiles",
-                "• Video & Voice Call Access",
-                "premium_plus_3months_1"
-        ));
-
         subscriptionAdapter.notifyDataSetChanged();
     }
 
@@ -400,34 +346,10 @@ public class SubscriptionActivity extends FragmentActivity {
         }
         return false;
     }
-
-    private void showPopupWithAnimation() {
-        View popupView = getLayoutInflater().inflate(R.layout.popup_layout, null);
-
-        final PopupWindow popupWindow = new PopupWindow(popupView,
-                ViewGroup.LayoutParams.WRAP_CONTENT,
-                ViewGroup.LayoutParams.WRAP_CONTENT,
-                true);
-        popupView.startAnimation(AnimationUtils.loadAnimation(this, R.anim.popup_enter));
-        popupWindow.showAtLocation(findViewById(android.R.id.content), Gravity.CENTER, 10, 0);
-        ImageView image = popupView.findViewById(R.id.imageView2);
-        image.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                popupWindow.dismiss();
-            }
-        });
-    }
-    private void scrollToSubscription(String planName) {
-        int position = -1;
-        for (int i = 0; i < subscriptionItems.size(); i++) {
-            if (subscriptionItems.get(i).getPlanName().equalsIgnoreCase(planName)) {
-                position = i;
-                break;
-            }
-        }
-        if (position != -1) {
-            subscriptionRecyclerView.smoothScrollToPosition(position);
+    protected void onDestroy() {
+        super.onDestroy();
+        if (billingClient != null) {
+            billingClient.endConnection();
         }
     }
 }

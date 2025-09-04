@@ -4,18 +4,15 @@ public class ChatList {
 
     private String id;
     private String lastMessage;
-    private long timestamp;
+    private Long  timestamp1;
 
     public ChatList() {
     }
 
-    public ChatList(String id, String lastMessage, long timestamp) {
+    public ChatList(String id, String lastMessage, Long timestamp1) {
         this.id = id;
         this.lastMessage = lastMessage;
-        this.timestamp = timestamp;
-    }
-
-    public ChatList(String receiver) {
+        this.timestamp1 = timestamp1;
     }
 
     public String getId() {
@@ -34,13 +31,11 @@ public class ChatList {
         this.lastMessage = lastMessage;
     }
 
-    public long getTimestamp() {
-        return timestamp;
+    public Long getTimestamp1() {
+        return timestamp1;
     }
 
-    public void setTimestamp(long timestamp) {
-        this.timestamp = timestamp;
+    public void setTimestamp1(Long timestamp1) {
+        this.timestamp1 = timestamp1;
     }
-
-
 }

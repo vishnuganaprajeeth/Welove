@@ -321,12 +321,6 @@
 				android:orientation="horizontal"
 				android:paddingBottom="0dp">
 
-				<ImageView
-					android:layout_width="45dp"
-					android:layout_height="45dp"
-					android:layout_margin="05dp"
-					android:layout_marginStart="05dp"
-					android:src="@drawable/a" />
 
 				<LinearLayout
 					android:layout_width="match_parent"
@@ -732,13 +726,6 @@
 							android:gravity="center_vertical"
 							android:orientation="horizontal"
 							android:paddingBottom="0dp">
-
-							<ImageView
-								android:layout_width="30dp"
-								android:layout_height="30dp"
-								android:layout_marginStart="05dp"
-								android:layout_marginEnd="05dp"
-								android:src="@drawable/a" />
 
 							<TextView
 								android:layout_width="match_parent"

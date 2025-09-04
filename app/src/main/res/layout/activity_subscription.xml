@@ -23,6 +23,7 @@
 			android:theme="@style/ThemeOverlay.AppCompat.Dark.ActionBar"
 			app:navigationIcon="@drawable/ic_back"
 			app:title="WeLove"
+			android:fontFamily="@font/poppins_black"
 			app:titleTextColor="@color/black"
 			app:popupTheme="@style/ThemeOverlay.AppCompat.Light"
 			app:titleTextAppearance="@style/ToolbarTitleStyle" />
@@ -54,6 +55,7 @@
 				android:layout_marginStart="5dp"
 				android:layout_marginEnd="5dp"
 				android:layout_weight="1"
+				android:fontFamily="@font/roboto"
 				android:text="Hello User, become a premium member and enjoy the benefits below."
 				android:textColor="@color/black"
 				android:textSize="14sp" />
@@ -80,95 +82,6 @@
 			android:textColor="@android:color/black"
 			android:textSize="18sp"
 			android:visibility="visible" />
-
-		<LinearLayout
-			android:id="@+id/btns"
-			android:layout_width="match_parent"
-			android:layout_height="wrap_content"
-			android:orientation="horizontal"
-			android:gravity="center"
-			android:padding="4dp"
-			android:elevation="2dp"
-			android:visibility="visible"
-			android:layout_gravity="center_horizontal"
-			android:layout_marginStart="10dp"
-			android:layout_marginEnd="10dp"
-			android:layout_marginTop="2dp"
-			android:layout_marginBottom="3dp">
-
-			<Button
-				android:id="@+id/pw"
-				android:layout_width="0dp"
-				android:layout_height="wrap_content"
-				android:layout_weight="1"
-				android:layout_marginEnd="8dp"
-				android:paddingVertical="05dp"
-				android:background="@drawable/subbuttons"
-				android:text="PW"
-				android:textColor="@color/tab_text_unselected"
-				android:textStyle="bold" />
-
-			<Button
-				android:id="@+id/pm"
-				android:layout_width="0dp"
-				android:layout_height="wrap_content"
-				android:layout_weight="1"
-				android:layout_marginEnd="8dp"
-				android:paddingVertical="05dp"
-				android:background="@drawable/subbuttons"
-				android:text="PM"
-				android:textColor="@color/tab_text_unselected"
-				android:textStyle="bold" />
-
-			<Button
-				android:id="@+id/p3m"
-				android:layout_width="0dp"
-				android:layout_height="wrap_content"
-				android:layout_weight="1"
-				android:layout_marginEnd="8dp"
-				android:paddingVertical="05dp"
-				android:background="@drawable/subbuttons"
-				android:text="P3M"
-				android:textColor="@color/tab_text_unselected"
-				android:textStyle="bold" />
-
-			<Button
-				android:id="@+id/ppw"
-				android:layout_width="0dp"
-				android:layout_height="wrap_content"
-				android:layout_weight="1"
-				android:layout_marginEnd="8dp"
-				android:paddingVertical="05dp"
-				android:background="@drawable/subbuttons"
-				android:text="PPW"
-				android:textColor="@color/tab_text_unselected"
-				android:textStyle="bold" />
-
-			<Button
-				android:id="@+id/ppm"
-				android:layout_width="0dp"
-				android:layout_height="wrap_content"
-				android:layout_weight="1"
-				android:layout_marginEnd="8dp"
-				android:paddingVertical="05dp"
-				android:background="@drawable/subbuttons"
-				android:text="PPM"
-				android:textColor="@color/tab_text_unselected"
-				android:textStyle="bold" />
-
-			<Button
-				android:id="@+id/pp3m"
-				android:layout_width="0dp"
-				android:layout_height="wrap_content"
-				android:layout_weight="1"
-				android:layout_marginEnd="8dp"
-				android:paddingVertical="05dp"
-				android:background="@drawable/subbuttons"
-				android:text="PP3M"
-				android:textColor="@color/tab_text_unselected"
-				android:textStyle="bold" />
-
-		</LinearLayout>
 	</com.google.android.material.appbar.AppBarLayout>
 
 	<androidx.recyclerview.widget.RecyclerView
@@ -195,6 +108,7 @@
 		android:text="Subscribe Now"
 		android:textStyle="bold"
 		android:textSize="16sp"
+		android:fontFamily="@font/poppins_black"
 		android:backgroundTint="@color/primary"
 		android:background="@drawable/allbackgroundbuttons"
 		android:textColor="@color/white"

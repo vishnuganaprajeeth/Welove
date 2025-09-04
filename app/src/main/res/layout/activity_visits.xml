@@ -21,6 +21,7 @@
 			android:theme="@style/ThemeOverlay.AppCompat.Dark.ActionBar"
 			app:navigationIcon="@drawable/ic_back"
 			app:title="Visits"
+			android:fontFamily="@font/poppins_black"
 			app:titleTextColor="@color/black"
 			app:popupTheme="@style/ThemeOverlay.AppCompat.Light"
 			app:titleTextAppearance="@style/ToolbarTitleStyle" />
@@ -43,6 +44,7 @@
 			android:layout_width="wrap_content"
 			android:layout_height="wrap_content"
 			android:text="Users who visited you"
+			android:fontFamily="@font/poppins_black"
 			android:layout_gravity="center_vertical"
 			android:layout_marginStart="05dp"
 			/>
@@ -88,6 +90,7 @@
 		android:gravity="center"
 		android:text="No users have visited your profile !"
 		android:textColor="@color/black"
+		android:fontFamily="@font/roboto"
 		android:textSize="18sp"
 		android:textStyle="bold"
 		android:visibility="visible"

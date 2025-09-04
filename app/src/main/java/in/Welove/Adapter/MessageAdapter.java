@@ -1,7 +1,7 @@
 package in.Welove.Adapter;
 
-import android.annotation.SuppressLint;
 import android.content.Context;
+import android.media.MediaPlayer;
 import android.util.DisplayMetrics;
 import android.util.Log;
 import android.view.Gravity;
@@ -13,30 +13,36 @@ import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.PopupWindow;
 import android.widget.TextView;
+
 import androidx.annotation.NonNull;
 import androidx.cardview.widget.CardView;
 import androidx.constraintlayout.widget.ConstraintLayout;
+import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.RecyclerView;
 import com.bumptech.glide.Glide;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
+import com.google.firebase.database.DatabaseReference;
+import com.google.firebase.database.FirebaseDatabase;
 import com.makeramen.roundedimageview.RoundedImageView;
 import com.squareup.picasso.Picasso;
+
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.List;
 import java.util.Locale;
+
 import in.Welove.Model.Chat;
 import in.Welove.R;
-
 
 public class MessageAdapter extends RecyclerView.Adapter<MessageAdapter.ViewHolder> {
 
     private final Context mContext;
     private final List<Chat> mChat;
     private final String imageUrl;
-
     FirebaseUser fuser;
+    private MediaPlayer mediaPlayer;
+    private int lastPlayedPosition = RecyclerView.NO_POSITION;
 
     public MessageAdapter(Context mContext, List<Chat> mChat, String imageUrl) {
         this.mContext = mContext;
@@ -51,7 +57,6 @@ public class MessageAdapter extends RecyclerView.Adapter<MessageAdapter.ViewHold
         return new ViewHolder(view);
     }
 
-    @SuppressLint("SimpleDateFormat")
     @Override
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
         Chat chat = mChat.get(position);
@@ -63,15 +68,44 @@ public class MessageAdapter extends RecyclerView.Adapter<MessageAdapter.ViewHold
         String currentUserId = fuser.getUid();
 
         if (currentUserId.equals(senderId)) {
-            Log.d("Chat", "currentUserid " +currentUserId);
-            Log.d("Chat", "Sender " +senderId);
-            Log.d("Chat", "receiverId  " + receiverId);
+            Log.d("Chat", "currentUserId " + currentUserId);
+            Log.d("Chat", "Sender " + senderId);
+            Log.d("Chat", "ReceiverId " + receiverId);
         } else {
-
+            // Handle case where the user is not the sender (Receiver's message)
         }
+
+        // Hide unnecessary views by default
         holder.cardText.setVisibility(View.GONE);
         holder.cardImage.setVisibility(View.GONE);
         holder.txtSeen.setVisibility(View.GONE);
+        holder.cardAudio.setVisibility(View.GONE);
+        //holder.audio.setVisibility(View.GONE);
+
+        if (position == mChat.size() - 1) {  // Check if it's the last message
+            if ((chat.getSender().equals(currentUserId)) && (chat.getReceiver().equals(receiverId))) {  // Ensure the current user is the sender
+                holder.txtSeen.setText(chat.isIsseen() ? "Seen" : "Sent");
+                Log.d("Chat", "Message seen: " + chat.isIsseen());
+                holder.txtSeen.setVisibility(View.VISIBLE);
+
+                // Mark message as seen when the receiver sees it
+                if (!chat.isIsseen() && chat.getReceiver().equals(currentUserId)) {
+                    DatabaseReference messageRef = FirebaseDatabase.getInstance()
+                            .getReference("users")
+                            .child(receiverId)
+                            .child("Chatlist")
+                            .child(senderId)
+                            .child("Chats");
+
+                    messageRef.child("isseen").setValue(true);  // Mark message as seen in Firebase
+                    Log.d("Chat", "Message marked as seen in the database.");
+                }
+            } else {
+                holder.txtSeen.setVisibility(View.GONE);
+            }
+        } else {
+            holder.txtSeen.setVisibility(View.GONE);
+        }
 
         SimpleDateFormat sdf = new SimpleDateFormat("hh:mm a", Locale.getDefault());
         String formattedTime = sdf.format(new Date(chat.getTimestamp()));
@@ -92,64 +126,96 @@ public class MessageAdapter extends RecyclerView.Adapter<MessageAdapter.ViewHold
             holder.imageAdded.setOnClickListener(v -> {
                 showFullScreenImage(holder.itemView, chat.getMessage());
             });
+        } else if ("audio".equals(chat.getType())) {
+           holder.cardAudio.setVisibility(View.VISIBLE);
+           /* holder.audio.setVisibility(View.VISIBLE);
+            holder.audio.setAudio(chat.getMessage());*/
+            holder.timestampAudio.setText(formattedTime);
         }
-
         ConstraintLayout.LayoutParams text = (ConstraintLayout.LayoutParams) holder.cardText.getLayoutParams();
         ConstraintLayout.LayoutParams image = (ConstraintLayout.LayoutParams) holder.cardImage.getLayoutParams();
+        ConstraintLayout.LayoutParams audio = (ConstraintLayout.LayoutParams) holder.cardAudio.getLayoutParams();
 
         if (mChat.get(position).getSender().equals(fuser.getUid())) {
+            // Set the background color to #2ECC71 for the sender
+            holder.cardText.setCardBackgroundColor(
+                    ContextCompat.getColor(mContext, R.color.green_custom)
+            );
+            holder.cardImage.setCardBackgroundColor(
+                    ContextCompat.getColor(mContext, R.color.green_custom)
+            );
+            holder.cardAudio.setCardBackgroundColor(
+                    ContextCompat.getColor(mContext, R.color.green_custom)
+            );
 
             FrameLayout.LayoutParams timestampLayoutParams = (FrameLayout.LayoutParams) holder.timestampImage.getLayoutParams();
-            timestampLayoutParams.gravity = Gravity.BOTTOM | Gravity.END; // Bottom-right corner
+            timestampLayoutParams.gravity = Gravity.BOTTOM | Gravity.END;
             holder.timestampImage.setLayoutParams(timestampLayoutParams);
 
+            // Text card adjustments
             text.endToEnd = ConstraintLayout.LayoutParams.PARENT_ID;
             text.startToStart = ConstraintLayout.LayoutParams.UNSET;
             text.matchConstraintPercentWidth = 0.7f;
-
             holder.cardText.setLayoutParams(text);
-            // Set constraints for the image message card
+
+            // Image card adjustments
             image.endToEnd = ConstraintLayout.LayoutParams.PARENT_ID;
             image.startToStart = ConstraintLayout.LayoutParams.UNSET;
             image.width = 0; // Use match constraint
-            image.matchConstraintPercentWidth = 0.6f; // Takes up 50% of the screen width
+            image.matchConstraintPercentWidth = 0.6f;
             holder.cardImage.setLayoutParams(image);
 
+            // Audio card adjustments
+            audio.endToEnd = ConstraintLayout.LayoutParams.PARENT_ID;
+            audio.startToStart = ConstraintLayout.LayoutParams.UNSET;
+            audio.width = 0; // Use match constraint
+            audio.matchConstraintPercentWidth = 0.5f; // Adjusted width for audio card
+            holder.cardAudio.setLayoutParams(audio);
+
         } else {
+            // Set the background color to white for the receiver
+            holder.cardText.setCardBackgroundColor(
+                    ContextCompat.getColor(mContext, R.color.white)
+            );
+            holder.cardImage.setCardBackgroundColor(
+                    ContextCompat.getColor(mContext, R.color.white)
+            );
+            holder.cardAudio.setCardBackgroundColor(
+                    ContextCompat.getColor(mContext, R.color.white)
+            );
+
             LinearLayout.LayoutParams showMessage = (LinearLayout.LayoutParams) holder.showMessage.getLayoutParams();
-            showMessage.gravity=Gravity.END;
+            showMessage.gravity = Gravity.END;
             holder.showMessage.setLayoutParams(showMessage);
+
             LinearLayout.LayoutParams time = (LinearLayout.LayoutParams) holder.timestampText.getLayoutParams();
-            time.gravity=Gravity.START|Gravity.BOTTOM;
+            time.gravity = Gravity.START | Gravity.BOTTOM;
             holder.timestampText.setLayoutParams(time);
 
+            // Text card adjustments
             text.startToStart = ConstraintLayout.LayoutParams.PARENT_ID;
             text.endToEnd = ConstraintLayout.LayoutParams.UNSET;
             text.matchConstraintPercentWidth = 0.6f;
             holder.cardText.setLayoutParams(text);
 
+            // Image card adjustments
             image.startToStart = ConstraintLayout.LayoutParams.PARENT_ID;
             image.endToEnd = ConstraintLayout.LayoutParams.UNSET;
             image.width = 0; // Use match constraint
-            image.matchConstraintPercentWidth = 0.7f; // Takes up 50% of the screen width
+            image.matchConstraintPercentWidth = 0.7f;
             holder.cardImage.setLayoutParams(image);
+
+            // Audio card adjustments
+            audio.startToStart = ConstraintLayout.LayoutParams.PARENT_ID;
+            audio.endToEnd = ConstraintLayout.LayoutParams.UNSET;
+            audio.width = 0; // Use match constraint
+            audio.matchConstraintPercentWidth = 0.5f; // Adjusted width for audio card
+            holder.cardAudio.setLayoutParams(audio);
         }
-        if (position == mChat.size() - 1) {  // Check if it's the last message
-            if ((mChat.get(position).getSender().equals(currentUserId)) &&
-                    (mChat.get(position).getReceiver().equals(receiverId))) {  // Check if the sender is the current user and receiver matches
-                holder.txtSeen.setText(chat.isIsseen() ? "Seen" : "Sent");
-                Log.d("Chat", "Message seen: " + chat.isIsseen());
-                holder.txtSeen.setVisibility(View.VISIBLE);
-            } else {
-                holder.txtSeen.setVisibility(View.GONE);
-            }
-        } else {
-            holder.txtSeen.setVisibility(View.GONE);
-        }
+
 
 
     }
-
     @Override
     public int getItemCount() {
         return mChat.size();
@@ -170,9 +236,8 @@ public class MessageAdapter extends RecyclerView.Adapter<MessageAdapter.ViewHold
 
         Glide.with(mContext)
                 .load(imageUrl)
-                .fitCenter() // Ensures the entire image fits in the view without cropping
+                .dontTransform() // Ensures no cropping or scaling transformations
                 .into(popupImageView);
-
         popupWindow.showAtLocation(rootView, Gravity.CENTER, 0, 0);
 
         WindowManager.LayoutParams layoutParams = ((android.app.Activity) mContext).getWindow().getAttributes();
@@ -189,12 +254,13 @@ public class MessageAdapter extends RecyclerView.Adapter<MessageAdapter.ViewHold
             ((android.app.Activity) mContext).getWindow().setAttributes(layoutParams1);
         });
     }
+
     public static class ViewHolder extends RecyclerView.ViewHolder {
         public TextView showMessage;
         public RoundedImageView imageAdded;
         public TextView txtSeen;
-        public TextView timestampText, timestampImage;
-        public CardView cardText, cardImage;
+        public TextView timestampText, timestampImage,timestampAudio;
+        public CardView cardText, cardImage, cardAudio;
 
         public ViewHolder(View itemView) {
             super(itemView);
@@ -204,7 +270,15 @@ public class MessageAdapter extends RecyclerView.Adapter<MessageAdapter.ViewHold
             timestampText = itemView.findViewById(R.id.timestamp_text);
             timestampImage = itemView.findViewById(R.id.timestamp_image);
             cardText = itemView.findViewById(R.id.card_text);
-            cardImage = itemView.findViewById(R.id.card_image);
-        }
+           }
     }
+@Override
+public void onViewRecycled(@NonNull ViewHolder holder) {
+    super.onViewRecycled(holder);
+    if (mediaPlayer != null && holder.getAdapterPosition() == lastPlayedPosition) {
+        mediaPlayer.release();
+        mediaPlayer = null;
+        lastPlayedPosition = -1;
+    }
+}
 }

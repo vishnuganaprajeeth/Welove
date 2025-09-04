@@ -47,6 +47,10 @@ public class MatchedFragment extends BaseFragment {
 
         recyclerView = view.findViewById(R.id.recyclerViewMatched);
         recyclerView.setHasFixedSize(true);
+        recyclerView.setItemViewCacheSize(20);
+        recyclerView.setDrawingCacheEnabled(true);
+        recyclerView.setDrawingCacheQuality(View.DRAWING_CACHE_QUALITY_HIGH);
+
         recyclerView.setLayoutManager(new GridLayoutManager(getContext(), 2));
         recyclerView.addItemDecoration(new RecyclerView.ItemDecoration() {
             @Override
@@ -108,7 +112,7 @@ public class MatchedFragment extends BaseFragment {
 
                 @Override
                 public void onCancelled(@NonNull DatabaseError databaseError) {
-                    Toast.makeText(getContext(), "Failed to get matched users", Toast.LENGTH_SHORT).show();
+                    //Toast.makeText(getContext(), "Failed to get matched users", Toast.LENGTH_SHORT).show();
                 }
             });
         }

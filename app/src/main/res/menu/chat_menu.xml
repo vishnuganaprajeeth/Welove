@@ -11,6 +11,12 @@
 		android:title="Unblock"
 		android:visible="false" />
 
+	<item android:id="@+id/back_ground"
+		android:icon="@drawable/report"
+		android:title="Background"
+		android:background="?android:attr/windowBackground"
+		/>
+
 	<item android:id="@+id/Report"
 		android:icon="@drawable/report"
 		android:title="Report"

@@ -101,6 +101,7 @@
 	<string name="default_web_client_id">410109947394-c8jpa9c5ig1h38tdc9lrnu1h8fb62t6a.apps.googleusercontent.com</string>
 	<string name="terms_and_conditions_title">Terms and Conditions</string>
 	<string name="terms_and_conditions_prompt">Please read and accept our Terms and Conditions before proceeding.</string>
+	<string name="title_activity_maps">MapsActivity</string>
 
 
 </resources>

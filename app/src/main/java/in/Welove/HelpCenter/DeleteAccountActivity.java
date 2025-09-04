@@ -12,7 +12,6 @@ import android.view.ViewGroup;
 import android.widget.Button;
 import android.widget.PopupWindow;
 import android.widget.Toast;
-import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.Toolbar;
 import androidx.work.OneTimeWorkRequest;
 import androidx.work.WorkManager;
@@ -23,11 +22,18 @@ import com.google.firebase.database.DatabaseError;
 import com.google.firebase.database.DatabaseReference;
 import com.google.firebase.database.FirebaseDatabase;
 import com.google.firebase.database.ValueEventListener;
+
+import java.text.SimpleDateFormat;
+import java.util.Date;
+import java.util.Locale;
+import java.util.UUID;
 import java.util.concurrent.TimeUnit;
+
 import in.Welove.Authentication.LoginActivity1;
+import in.Welove.BaseActivity;
 import in.Welove.R;
 
-public class DeleteAccountActivity extends AppCompatActivity {
+public class DeleteAccountActivity extends BaseActivity {
 
     private Button deleteButton;
     private Button cancelButton;
@@ -67,13 +73,11 @@ public class DeleteAccountActivity extends AppCompatActivity {
         userRef.child("delete_requested_at").addListenerForSingleValueEvent(new ValueEventListener() {
             @Override
             public void onDataChange(DataSnapshot dataSnapshot) {
-                Long deleteRequestedAt = dataSnapshot.getValue(Long.class);
-                if (deleteRequestedAt != null) {
-                    // If a deletion request exists, show cancel button
+                String deleteRequestedAt = dataSnapshot.getValue(String.class);
+                if (deleteRequestedAt != null&& !deleteRequestedAt.isEmpty()) {
                     deleteButton.setVisibility(View.GONE);
                     cancelButton.setVisibility(View.VISIBLE);
                 } else {
-                    // No deletion request, show delete button
                     deleteButton.setVisibility(View.VISIBLE);
                     cancelButton.setVisibility(View.GONE);
                 }
@@ -100,52 +104,57 @@ public class DeleteAccountActivity extends AppCompatActivity {
             String userId = FirebaseAuth.getInstance().getCurrentUser().getUid();
             FirebaseDatabase database = FirebaseDatabase.getInstance();
             DatabaseReference userRef = database.getReference("users").child(userId);
-
-            userRef.child("delete_requested_at").setValue(System.currentTimeMillis());
+            long requestDateMillis = System.currentTimeMillis();
+            SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault());
+            String formattedRequestDate = sdf.format(new Date(requestDateMillis));
+            userRef.child("delete_requested_at").setValue(formattedRequestDate);
             scheduleDeleteAccount(userId);
             FirebaseAuth.getInstance().signOut();
             Intent intent = new Intent(this, LoginActivity1.class);
             intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TASK | Intent.FLAG_ACTIVITY_NEW_TASK);
             startActivity(intent);
             this.finish();
-
             Toast.makeText(DeleteAccountActivity.this, "Account deletion scheduled. You have been signed out.", Toast.LENGTH_SHORT).show();
             popupWindow.dismiss();
             checkDeletionRequest();
         });
-
         popupWindow.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
         popupWindow.showAtLocation(this.getWindow().getDecorView(), Gravity.CENTER, 0, 0);
     }
-
     private void cancelDeletionRequest() {
         String userId = FirebaseAuth.getInstance().getCurrentUser().getUid();
         FirebaseDatabase database = FirebaseDatabase.getInstance();
         DatabaseReference userRef = database.getReference("users").child(userId);
-
-        // Remove the deletion request timestamp
-        userRef.child("delete_requested_at").removeValue().addOnCompleteListener(task -> {
+        userRef.child("delete_work_request_id").get().addOnCompleteListener(task -> {
             if (task.isSuccessful()) {
-                WorkManager.getInstance(this).cancelAllWorkByTag(userId); // Cancel the scheduled worker
-                Toast.makeText(DeleteAccountActivity.this, "Account deletion request cancelled.", Toast.LENGTH_SHORT).show();
-                checkDeletionRequest(); // Refresh button visibility
+                String workRequestId = task.getResult().getValue(String.class);
+                if (workRequestId != null) {
+                    WorkManager.getInstance(this).cancelWorkById(UUID.fromString(workRequestId));
+                    userRef.child("delete_work_request_id").removeValue(); // Clear the saved ID
+                    Toast.makeText(DeleteAccountActivity.this, "Account deletion request cancelled.", Toast.LENGTH_SHORT).show();
+                    checkDeletionRequest();
+                } else {
+                    Toast.makeText(DeleteAccountActivity.this, "No deletion request found to cancel.", Toast.LENGTH_SHORT).show();
+                }
             } else {
-                Toast.makeText(DeleteAccountActivity.this, "Failed to cancel deletion request.", Toast.LENGTH_SHORT).show();
+                Toast.makeText(DeleteAccountActivity.this, "Failed to retrieve work request ID.", Toast.LENGTH_SHORT).show();
             }
         });
     }
-
     private void scheduleDeleteAccount(String userId) {
         Data data = new Data.Builder()
                 .putString("userId", userId)
                 .build();
+
         OneTimeWorkRequest deleteAccountWorkRequest =
                 new OneTimeWorkRequest.Builder(DeleteAccountWorker.class)
                         .setInitialDelay(30, TimeUnit.DAYS)
                         .setInputData(data)
-                        .addTag(userId)
                         .build();
-
+        String workRequestId = deleteAccountWorkRequest.getId().toString();
+        FirebaseDatabase database = FirebaseDatabase.getInstance();
+        DatabaseReference userRef = database.getReference("users").child(userId);
+        userRef.child("delete_work_request_id").setValue(workRequestId);
         WorkManager.getInstance(this).enqueue(deleteAccountWorkRequest);
     }
 

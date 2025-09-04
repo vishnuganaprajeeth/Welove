@@ -7,19 +7,15 @@ import android.net.Network;
 import android.net.NetworkCapabilities;
 import android.os.Bundle;
 import android.util.Log;
-import android.view.Gravity;
-import android.view.View;
-import android.view.ViewGroup;
-import android.view.animation.AnimationUtils;
 import android.widget.Button;
 import android.widget.ImageView;
-import android.widget.PopupWindow;
 import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
-import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.Toolbar;
+import androidx.work.PeriodicWorkRequest;
+import androidx.work.WorkManager;
 
 import com.android.billingclient.api.AcknowledgePurchaseParams;
 import com.android.billingclient.api.BillingClient;
@@ -39,14 +35,24 @@ import com.google.firebase.database.DatabaseReference;
 import com.google.firebase.database.FirebaseDatabase;
 import com.google.firebase.database.ValueEventListener;
 import com.squareup.picasso.Picasso;
+
+import java.text.SimpleDateFormat;
+import java.time.Instant;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
+import java.util.Locale;
+import java.util.concurrent.TimeUnit;
+
 import de.hdodenhof.circleimageview.CircleImageView;
+import in.Welove.Custome.PopupUtils;
 import in.Welove.Model.User;
 
-public class Hot_Subscription_Activity extends AppCompatActivity implements PurchasesUpdatedListener {
+public class Hot_Subscription_Activity extends BaseActivity implements PurchasesUpdatedListener {
 
-    private static final String TAG = "Hot_Subscription_Activity";
+    private static final String TAG = "Hot_SubAct";
     private static final String PRODUCT_ID = "hot_month";
 
     private Button subscribe1;
@@ -71,14 +77,12 @@ public class Hot_Subscription_Activity extends AppCompatActivity implements Purc
         nametext1 = findViewById(R.id.username1);
         Info1 = findViewById(R.id.infoo1);
 
-        marqueeTextView3.setText("Your Subscription will END SOON!!, please subscribe to maintain uninterrupted services and enjoy.");
         marqueeTextView3.setSelected(true);
 
         currentUser = FirebaseAuth.getInstance().getCurrentUser();
         if (currentUser != null) {
             fetchUserDetails(currentUser.getUid());
         }
-
         if (!isNetworkAvailable()) {
             Toast.makeText(this, "No internet connection. Redirecting to Home.", Toast.LENGTH_SHORT).show();
             navigateToHomeActivity();
@@ -86,8 +90,7 @@ public class Hot_Subscription_Activity extends AppCompatActivity implements Purc
         }
         toolbar.setNavigationOnClickListener(v -> onBackPressed());
         initializeBillingClient();
-
-        Info1.setOnClickListener(v -> showPopupWithAnimation());
+        Info1.setOnClickListener(v -> PopupUtils.showPopupWithAnimation(Hot_Subscription_Activity.this));
 
         subscribe1.setOnClickListener(v -> {
             if (selectedProductDetails != null) {
@@ -97,19 +100,17 @@ public class Hot_Subscription_Activity extends AppCompatActivity implements Purc
             }
         });
     }
-
     private void navigateToHomeActivity() {
         Intent intent = new Intent(this, HomeActivity.class);
         startActivity(intent);
         finish();
-    }
 
+    }
     private void initializeBillingClient() {
         billingClient = BillingClient.newBuilder(this)
                 .setListener(this) // Set the PurchasesUpdatedListener here
                 .enablePendingPurchases()
                 .build();
-
         billingClient.startConnection(new BillingClientStateListener() {
             @Override
             public void onBillingSetupFinished(BillingResult billingResult) {
@@ -126,7 +127,6 @@ public class Hot_Subscription_Activity extends AppCompatActivity implements Purc
             }
         });
     }
-
     private void queryAvailableSubscriptions() {
         List<String> skuList = new ArrayList<>();
         skuList.add(PRODUCT_ID);
@@ -151,7 +151,6 @@ public class Hot_Subscription_Activity extends AppCompatActivity implements Purc
             }
         });
     }
-
     private void startPurchaseFlow() {
         if (selectedProductDetails != null) {
             Log.d(TAG, "Starting purchase flow for product ID: " + PRODUCT_ID);
@@ -171,7 +170,6 @@ public class Hot_Subscription_Activity extends AppCompatActivity implements Purc
             Toast.makeText(this, "Product details not loaded yet. Please try again later.", Toast.LENGTH_SHORT).show();
         }
     }
-
     @Override
     public void onPurchasesUpdated(@NonNull BillingResult billingResult, List<Purchase> purchases) {
         if (billingResult.getResponseCode() == BillingClient.BillingResponseCode.OK && purchases != null) {
@@ -184,50 +182,64 @@ public class Hot_Subscription_Activity extends AppCompatActivity implements Purc
             Log.e(TAG, "Purchase Failed: " + billingResult.getDebugMessage());
         }
     }
-
     private void handlePurchase(Purchase purchase) {
-        if (purchase.getPurchaseState() == Purchase.PurchaseState.PURCHASED && !purchase.isAcknowledged()) {
-            AcknowledgePurchaseParams acknowledgePurchaseParams = AcknowledgePurchaseParams.newBuilder()
-                    .setPurchaseToken(purchase.getPurchaseToken())
-                    .build();
+        if (purchase.getPurchaseState() == Purchase.PurchaseState.PURCHASED) {
+            Toast.makeText(this, "Subscription purchased successfully!", Toast.LENGTH_SHORT).show();
 
-            billingClient.acknowledgePurchase(acknowledgePurchaseParams, billingResult -> {
-                if (billingResult.getResponseCode() == BillingClient.BillingResponseCode.OK) {
-                    Log.d(TAG, "Purchase acknowledged successfully!");
-                    Toast.makeText(this, "Subscription Activated", Toast.LENGTH_SHORT).show();
-
-                    // Update Firebase with subscription details
-                    updateUserSubscriptionDetails(purchase);
-                } else {
-                    Log.e(TAG, "Failed to acknowledge purchase: " + billingResult.getDebugMessage());
-                }
-            });
-        } else if (purchase.getPurchaseState() == Purchase.PurchaseState.PURCHASED && purchase.isAcknowledged()) {
-            Log.d(TAG, "Purchase already acknowledged.");
-            updateUserSubscriptionDetails(purchase);
+            if (purchase.isAcknowledged()) {
+                scheduleSubscriptionExpiryCheck();
+                updateUserHOtSubscriptionDetails(purchase);
+            } else {
+                AcknowledgePurchaseParams acknowledgePurchaseParams = AcknowledgePurchaseParams.newBuilder()
+                        .setPurchaseToken(purchase.getPurchaseToken())
+                        .build();
+                billingClient.acknowledgePurchase(acknowledgePurchaseParams, billingResult -> {
+                    if (billingResult.getResponseCode() == BillingClient.BillingResponseCode.OK) {
+                        scheduleSubscriptionExpiryCheck();
+                        updateUserHOtSubscriptionDetails(purchase);
+                    } else {
+                        Toast.makeText(this, "Acknowledgment failed: " + billingResult.getDebugMessage(), Toast.LENGTH_SHORT).show();
+                    }
+                });
+            }
+        } else {
+            Toast.makeText(this, "Purchase not completed successfully", Toast.LENGTH_SHORT).show();
         }
     }
-
-    private void updateUserSubscriptionDetails(Purchase purchase) {
+    private void scheduleSubscriptionExpiryCheck() {
+        PeriodicWorkRequest premiumExpiryRequest = new PeriodicWorkRequest.Builder(SubscriptionExpiryWorker.class, 1, TimeUnit.HOURS)
+                .build();
+        PeriodicWorkRequest hotExpiryRequest = new PeriodicWorkRequest.Builder(HotSubscriptionExpiryWorker.class, 1, TimeUnit.HOURS)
+                .build();
+        WorkManager.getInstance(Hot_Subscription_Activity.this).enqueue(premiumExpiryRequest);
+        WorkManager.getInstance(Hot_Subscription_Activity.this).enqueue(hotExpiryRequest);
+    }
+    private void updateUserHOtSubscriptionDetails(Purchase purchase) {
         if (currentUser != null) {
             String userId = currentUser.getUid();
             DatabaseReference userRef = FirebaseDatabase.getInstance().getReference("users").child(userId);
 
             long startDate = System.currentTimeMillis();
-            long endDate = calculateEndDate(startDate);
-
-            userRef.child("hotProfile").setValue(true);
+            long endDate = 0;
+            boolean isHotProfile = false;
+            boolean isNormalProfile = false;
+            isHotProfile = true;
+            isNormalProfile = false;
+            endDate = calculateEndDate(startDate);
+            SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault());
+            String formattedStartDate = sdf.format(new Date(startDate));
+            String formattedEndDate = sdf.format(new Date(endDate));
+            userRef.child("hotProfile").setValue(isHotProfile);
             userRef.child("hot").setValue(true);
-            userRef.child("hotStartDate").setValue(startDate);
-            userRef.child("hotProfieOrNormalProfile").setValue(true);
-            userRef.child("hotEndDate").setValue(endDate);
+            userRef.child("hotStartDate").setValue(formattedStartDate);
+            userRef.child("hotEndDate").setValue(formattedEndDate);
+            userRef.child("hotProfieOrNormalProfile").setValue(isHotProfile);
         }
     }
 
     private long calculateEndDate(long startDate) {
         return startDate + (30L * 24 * 60 * 60 * 1000); // Add 30 days to the current date
     }
-
     private void fetchUserDetails(String userId) {
         userRef = FirebaseDatabase.getInstance().getReference("users").child(userId);
         userRef.addListenerForSingleValueEvent(new ValueEventListener() {
@@ -235,33 +247,41 @@ public class Hot_Subscription_Activity extends AppCompatActivity implements Purc
             public void onDataChange(@NonNull DataSnapshot dataSnapshot) {
                 User user = dataSnapshot.getValue(User.class);
                 if (user != null) {
+                    String premiumEndDate = user.getHotEndDate();
+                    String formattedDate = "Unknown Date";
+
+                    if (premiumEndDate != null && !premiumEndDate.isEmpty()) {
+                        try {
+                            long endDateMillis = Long.parseLong(premiumEndDate);
+                            Instant premiumEndInstant = Instant.ofEpochMilli(endDateMillis);
+                            DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy, HH:mm")
+                                    .withZone(ZoneId.systemDefault());
+                            formattedDate = formatter.format(premiumEndInstant);
+                        } catch (NumberFormatException e) {
+                            Log.e("ParseError", "Invalid premiumEndDate value: " + premiumEndDate, e);
+                        }
+                    }
+                    marqueeTextView3.setText("Your Subscription will END SOON!! " + formattedDate + ", please subscribe to maintain uninterrupted services and enjoy.");
                     nametext1.setText("Hello " + user.getName() + ", become a Hot member and enjoy the benefits below.");
                     Picasso.get().load(user.getImageurl()).into(userPic1);
                 }
             }
-
             @Override
             public void onCancelled(@NonNull DatabaseError databaseError) {
                 Toast.makeText(Hot_Subscription_Activity.this, "Failed to load user details.", Toast.LENGTH_SHORT).show();
             }
         });
     }
-
     private boolean isNetworkAvailable() {
         ConnectivityManager cm = (ConnectivityManager) getSystemService(Context.CONNECTIVITY_SERVICE);
         Network activeNetwork = cm != null ? cm.getActiveNetwork() : null;
         NetworkCapabilities capabilities = cm != null ? cm.getNetworkCapabilities(activeNetwork) : null;
         return capabilities != null && capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET);
     }
-
-    private void showPopupWithAnimation() {
-        View popupView = getLayoutInflater().inflate(R.layout.popup_layout, null);
-        PopupWindow popupWindow = new PopupWindow(popupView, ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        popupWindow.setOutsideTouchable(true);
-        popupWindow.setFocusable(true);
-
-        // Add animation to the popup
-        popupView.startAnimation(AnimationUtils.loadAnimation(this, R.anim.slide_out_left));
-        popupWindow.showAtLocation(subscribe1, Gravity.CENTER, 0, 0);
+    protected void onDestroy() {
+        super.onDestroy();
+        if (billingClient != null) {
+            billingClient.endConnection();
+        }
     }
 }

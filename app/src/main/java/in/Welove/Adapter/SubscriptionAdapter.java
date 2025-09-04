@@ -49,6 +49,7 @@ public class SubscriptionAdapter extends RecyclerView.Adapter<SubscriptionAdapte
 
         String planName=item.getPlanName();
 
+
         if (planName.contains("Plus")) {
             // White text for clarity
             holder.planName.setTextColor(ContextCompat.getColor(context, R.color.white));
@@ -83,8 +84,15 @@ public class SubscriptionAdapter extends RecyclerView.Adapter<SubscriptionAdapte
             holder.feature4.setTextColor(ContextCompat.getColor(context, R.color.white));
 
             // Elegant and sleek with a rich, deep blue and classic premium image
+            if( planName.contains("Week")){
+                holder.linearLayout.setBackgroundColor(ContextCompat.getColor(context, R.color.deep_blue));
+            } else if (planName.contains("Months")) {
+                holder.linearLayout.setBackgroundColor(ContextCompat.getColor(context, R.color.lightgreen));
+            }
+            else {
+                holder.linearLayout.setBackgroundColor(ContextCompat.getColor(context, R.color.teal_200));
+            }
             holder.premiumimage.setImageResource(R.drawable.premium);
-            holder.linearLayout.setBackgroundColor(ContextCompat.getColor(context, R.color.deep_blue));
         }
 
 

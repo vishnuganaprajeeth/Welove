@@ -30,9 +30,7 @@ import java.util.Date;
 import java.util.HashMap;
 import java.util.Locale;
 import in.Welove.BaseActivity;
-import in.Welove.FCM.FcmNotificationSender;
-import in.Welove.Model.Notification;
-import in.Welove.Model.User;
+import in.Welove.Helpers.NotificationHelper;
 import in.Welove.R;
 
 
@@ -119,7 +117,6 @@ public class SendImage extends BaseActivity {
                                     }
                                 });
                     }
-
                     @Override
                     public void onCancelled(@NonNull DatabaseError databaseError) {
                     }
@@ -163,6 +160,7 @@ public class SendImage extends BaseActivity {
         String messageId = reference.child("users").child(sender).child("Chatlist").child(receiver).child("Chats").push().getKey();
 
         if (messageId != null) {
+            long messageTimestamp = System.currentTimeMillis();
             long timestamp = System.currentTimeMillis();
             String date = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault()).format(new Date(timestamp));
 
@@ -178,164 +176,39 @@ public class SendImage extends BaseActivity {
             reference.child("users").child(sender).child("Chatlist").child(receiver).child("Chats").child(messageId).setValue(hashMap);
             reference.child("users").child(receiver).child("Chatlist").child(sender).child("Chats").child(messageId).setValue(hashMap);
 
+            reference.child("users").child(sender).child("Chatlist").child(receiver).child("timestamp1").setValue(messageTimestamp);
+            reference.child("users").child(receiver).child("Chatlist").child(sender).child("timestamp1").setValue(messageTimestamp);
             DatabaseReference chatRef = reference.child("users").child(sender).child("Chatlist").child(receiver);
             chatRef.child("id").setValue(receiver);
-
             DatabaseReference chatRefReceiver = reference.child("users").child(receiver).child("Chatlist").child(sender);
             chatRefReceiver.child("id").setValue(sender);
 
-            addNotification(receiver, "image", "New Message", "You got a new message");
-            sendUserActionNotification(receiver, "message");
+            checkReceiverStatusAndSendNotifications(receiver, "image");
         }
     }
-
-    private void sendUserActionNotification(String targetedUserId, String actionType) {
-        FirebaseUser firebaseUser = FirebaseAuth.getInstance().getCurrentUser(); // Ensure firebaseUser is initialized
-        if (firebaseUser == null) {
-            Log.e("Notification", "FirebaseUser is null");
-            return;
-        }
-
-        String currentUserId = firebaseUser.getUid();
-
-        if (currentUserId == null || targetedUserId == null) {
-            Log.e("Notification", "User ID is null");
-            return;
-        }
-
-        DatabaseReference currentUserRef = FirebaseDatabase.getInstance().getReference("users").child(currentUserId);
-        currentUserRef.addListenerForSingleValueEvent(new ValueEventListener() {
+    private void checkReceiverStatusAndSendNotifications(String receiverId, String message) {
+        DatabaseReference receiverRef = FirebaseDatabase.getInstance().getReference("users").child(receiverId);
+        receiverRef.child("status").addListenerForSingleValueEvent(new ValueEventListener() {
             @Override
             public void onDataChange(@NonNull DataSnapshot dataSnapshot) {
-                User currentUser = dataSnapshot.getValue(User.class);
-                if (currentUser == null) {
-                    Log.e("Notification", "Current user data is null");
-                    return;
-                }
-
-                String currentUserName = currentUser.getName();
-                String notificationBody = generateNotificationMessage(currentUserName, actionType);
-
-                DatabaseReference targetUserRef = FirebaseDatabase.getInstance().getReference("users").child(targetedUserId);
-                targetUserRef.addListenerForSingleValueEvent(new ValueEventListener() {
-                    @Override
-                    public void onDataChange(@NonNull DataSnapshot snapshot) {
-                        User targetUser = snapshot.getValue(User.class);
-                        if (targetUser == null) {
-                            Log.e("Notification", "Target user data is null");
-                            return;
-                        }
-
-                        String userToken = targetUser.getFcmToken(); // Assuming User class has getFcmToken()
-                        if (userToken != null) {
-                            Log.d("FCM Token", userToken);
-                            FcmNotificationSender fcmNotificationSender = new FcmNotificationSender(
-                                    userToken,
-                                    "Notification",
-                                    notificationBody,
-                                    SendImage.this // Make sure this context is correct
-                            );
-                            fcmNotificationSender.sendNotification();
-
-                        } else {
-                            Log.e("Notification", "Target user FCM token is null");
-                        }
-                    }
-
-                    @Override
-                    public void onCancelled(@NonNull DatabaseError databaseError) {
-                        Log.e("Notification", "Failed to fetch target user data: " + databaseError.getMessage());
-                    }
-                });
-            }
-
-            @Override
-            public void onCancelled(@NonNull DatabaseError databaseError) {
-                Log.e("Notification", "Failed to fetch current user data: " + databaseError.getMessage());
-            }
-        });
-    }
-
-
-    private String generateNotificationMessage(String userName, String actionType) {
-        if ("message".equals(actionType)) {
-            return userName + " sent you a message.";
-        }
-        return userName + " performed an action.";
-    }
-
-    private void addNotification(String targetedUserId, String notificationType, String title, String body) {
-        FirebaseUser currentUser = FirebaseAuth.getInstance().getCurrentUser();
-
-        if (currentUser == null) {
-            Log.e("Notification", "Current user is null");
-            return;
-        }
-
-        String currentUserId = currentUser.getUid();
-
-        if (targetedUserId == null || targetedUserId.isEmpty()) {
-            Log.e("Notification", "Targeted user ID is invalid");
-            return;
-        }
-
-        DatabaseReference userReference = FirebaseDatabase.getInstance().getReference("users").child(currentUserId);
-
-        userReference.addListenerForSingleValueEvent(new ValueEventListener() {
-            @Override
-            public void onDataChange(@NonNull DataSnapshot dataSnapshot) {
-                User currentUser = dataSnapshot.getValue(User.class);
-                if (currentUser == null) {
-                    Log.e("Notification", "Current user data is null");
-                    return;
-                }
-
-                String currentUsername = currentUser.getName();
-                String personalizedBody;
-
-                switch (notificationType) {
-                    case "image":
-                        personalizedBody = String.format("%s has sent u a image", currentUsername);
-                        break;
-                    default:
-                        personalizedBody = body; // Use the provided body if no match
-                        break;
-                }
-
-                DatabaseReference notificationRef = FirebaseDatabase.getInstance()
-                        .getReference("users")
-                        .child(targetedUserId)
-                        .child("Notifications")
-                        .push(); // Generate a unique ID for the notification
-
-                // Create a Notification object and set properties
-                Notification notification = new Notification();
-                notification.setNotificationId(notificationRef.getKey());
-                notification.setTitle(title);
-                notification.setBody(personalizedBody);
-                notification.setNotificationType(notificationType);
-                notification.setTimestamp(System.currentTimeMillis());
-                notification.setSeen(false);
-                notification.setOtheruserid(targetedUserId);
-                notification.setCurrentuserid(currentUserId);
-
-                // Push the notification to Firebase
-                notificationRef.setValue(notification).addOnCompleteListener(task -> {
-                    if (task.isSuccessful()) {
-                        Log.d("Notification", "Notification recorded successfully");
+                if (dataSnapshot.exists()) {
+                    Boolean status = dataSnapshot.getValue(Boolean.class);
+                    if (status == null || !status) {  // If status is false or null, send notification
+                        NotificationHelper.sendUserActionNotification(SendImage.this, receiverId, "message");
+                        NotificationHelper.addNotification(receiverId, "message", "New Message", "You have a new message.");
+                        Log.d("Notification", "User is offline, notification sent.");
                     } else {
-                        Log.e("Notification", "Failed to record notification", task.getException());
+                        Log.e("Notification", "User is online, no notification sent.");
                     }
-                });
+                }
             }
 
             @Override
             public void onCancelled(@NonNull DatabaseError databaseError) {
-                Log.e("Notification", "Failed to fetch current user details", databaseError.toException());
+                Log.e("Firebase", "Failed to check receiver status: " + databaseError.getMessage());
             }
         });
     }
-
     private void showToast(String message) {
         Toast.makeText(SendImage.this, message, Toast.LENGTH_SHORT).show();
     }

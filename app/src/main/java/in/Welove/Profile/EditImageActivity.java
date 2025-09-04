@@ -15,6 +15,7 @@ import android.widget.ImageView;
 import android.widget.TextView;
 import android.widget.Toast;
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.appcompat.widget.Toolbar;
 import androidx.cardview.widget.CardView;
 import com.google.firebase.auth.FirebaseAuth;
@@ -27,8 +28,8 @@ import com.google.firebase.database.ValueEventListener;
 import com.google.firebase.storage.FirebaseStorage;
 import com.google.firebase.storage.StorageReference;
 import com.squareup.picasso.Picasso;
-import com.theartofdev.edmodo.cropper.CropImage;
-import com.theartofdev.edmodo.cropper.CropImageView;
+
+import java.io.File;
 import java.util.Arrays;
 import java.util.List;
 import de.hdodenhof.circleimageview.CircleImageView;
@@ -37,7 +38,7 @@ import in.Welove.CustomDialog;
 import in.Welove.Model.User;
 import in.Welove.R;
 import in.Welove.SubscriptionActivity;
-
+import com.yalantis.ucrop.UCrop;
 
 public class EditImageActivity extends BaseActivity {
 
@@ -303,28 +304,33 @@ public class EditImageActivity extends BaseActivity {
     }
 
     @Override
-    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+    protected void onActivityResult(int requestCode, int resultCode, @Nullable Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
+
         if (requestCode == PICK_IMAGE_REQUEST && resultCode == RESULT_OK && data != null && data.getData() != null) {
             mediaUri = data.getData();
-            CropImage.activity(mediaUri)
-                    .setGuidelines(CropImageView.Guidelines.ON)
-                    .start(this);
-        } else if (requestCode == CropImage.CROP_IMAGE_ACTIVITY_REQUEST_CODE) {
-            CropImage.ActivityResult result = CropImage.getActivityResult(data);
-            if (resultCode == RESULT_OK) {
-                Uri resultUri = result.getUri();
-                if (currentImageView != null) {
-                    currentImageView.setImageURI(resultUri);
-                    uploadImageToFirebase(resultUri);
-                }
-            } else if (resultCode == CropImage.CROP_IMAGE_ACTIVITY_RESULT_ERROR_CODE) {
-                Exception error = result.getError();
-                Toast.makeText(this, "Crop error: " + error.getMessage(), Toast.LENGTH_SHORT).show();
-            }
-        }
 
+            // Create a destination Uri for the cropped image
+            Uri destinationUri = Uri.fromFile(new File(getCacheDir(), "cropped_" + System.currentTimeMillis() + ".jpg"));
+
+            // Start uCrop activity
+            UCrop.of(mediaUri, destinationUri)
+                    .withAspectRatio(1, 1)
+                    .withMaxResultSize(1080, 1080)
+                    .start(this);
+        } else if (requestCode == UCrop.REQUEST_CROP && resultCode == RESULT_OK) {
+            Uri resultUri = UCrop.getOutput(data);
+            if (resultUri != null && currentImageView != null) {
+                currentImageView.setImageURI(resultUri);
+                uploadImageToFirebase(resultUri); // your upload logic
+            }
+        } else if (resultCode == UCrop.RESULT_ERROR) {
+            Throwable cropError = UCrop.getError(data);
+            Toast.makeText(this, "Crop error: " + (cropError != null ? cropError.getMessage() : "Unknown error"), Toast.LENGTH_SHORT).show();
+        }
     }
+
+
     private void uploadImageToFirebase(Uri uri) {
         StorageReference fileReference = storageReference.child(System.currentTimeMillis() + "." + getFileExtension(uri));
         fileReference.putFile(uri).addOnSuccessListener(taskSnapshot -> fileReference.getDownloadUrl().addOnSuccessListener(downloadUrl -> {

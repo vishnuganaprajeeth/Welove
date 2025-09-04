@@ -13,7 +13,6 @@ import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.IntentSenderRequest;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.AlertDialog;
-import androidx.appcompat.app.AppCompatActivity;
 
 import com.google.android.gms.tasks.Task;
 import com.google.android.play.core.appupdate.AppUpdateInfo;
@@ -40,7 +39,7 @@ import java.util.List;
 import in.Welove.Authentication.DOBActivity1;
 import in.Welove.Authentication.LoginOrRegister;
 
-public class SplashActivity extends AppCompatActivity {
+public class SplashActivity extends BaseActivity {
 
     private ImageView splashlogo;
     private FirebaseAuth mAuth;
@@ -121,13 +120,10 @@ public class SplashActivity extends AppCompatActivity {
         appUpdateInfoTask.addOnSuccessListener(appUpdateInfo -> {
             if (appUpdateInfo.updateAvailability() == UpdateAvailability.UPDATE_AVAILABLE
                     && appUpdateInfo.isUpdateTypeAllowed(AppUpdateType.IMMEDIATE)) {
-                // Start the update process immediately
-                appUpdateManager.startUpdateFlowForResult(
-                        appUpdateInfo,
-                        activityResultLauncher,
-                        AppUpdateOptions.newBuilder(AppUpdateType.IMMEDIATE).build());
+                // Show the update dialog instead of proceeding
+                showUpdateDialog();
             } else {
-                // If no immediate update is required, proceed to the next step
+                // No immediate update required, proceed to the next step
                 checkUserProfileCompletion();
             }
         }).addOnFailureListener(e -> {
@@ -140,7 +136,6 @@ public class SplashActivity extends AppCompatActivity {
     private void checkUserProfileCompletion() {
         FirebaseUser currentUser = mAuth.getCurrentUser();
         if (currentUser != null) {
-            // Check if the user has completed their profile
             DatabaseReference userRef = FirebaseDatabase.getInstance().getReference().child("users").child(currentUser.getUid());
             userRef.addListenerForSingleValueEvent(new ValueEventListener() {
                 @Override
@@ -148,7 +143,6 @@ public class SplashActivity extends AppCompatActivity {
                     if (dataSnapshot.exists()) {
                         Boolean completeProfile = dataSnapshot.child("completeprofile").getValue(Boolean.class);
                         if (completeProfile != null && !completeProfile) {
-                            // Redirect to DOBActivity1 if profile is incomplete
                             Intent intent = new Intent(SplashActivity.this, DOBActivity1.class);
                             startActivity(intent);
                             finish();

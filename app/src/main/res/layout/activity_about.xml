@@ -22,6 +22,7 @@
 			android:theme="@style/ThemeOverlay.AppCompat.Dark.ActionBar"
 			app:navigationIcon="@drawable/ic_back"
 			app:title="About"
+			android:fontFamily="@font/poppins_black"
 			app:titleTextColor="@color/black"
 			app:popupTheme="@style/ThemeOverlay.AppCompat.Light"
 			app:titleTextAppearance="@style/ToolbarTitleStyle" />
@@ -63,6 +64,7 @@
 							android:gravity="center_vertical"
 							android:padding="15dp"
 							android:text="Mail"
+							android:fontFamily="@font/roboto"
 							android:textSize="20sp"
 							android:textColor="@color/black" />
 
@@ -86,6 +88,7 @@
 								android:gravity="center_vertical"
 								android:padding="02dp"
 								android:text="You Can edit Details below"
+								android:fontFamily="@font/poppins_black"
 								android:textColor="@color/black"
 								android:textSize="20sp" />
 
@@ -119,6 +122,7 @@
 							android:gravity="center_vertical"
 							android:padding="15dp"
 							android:text="Name"
+							android:fontFamily="@font/roboto"
 							android:textColor="@color/black"
 							android:textSize="20sp" />
 
@@ -146,6 +150,7 @@
 						android:gravity="center_vertical"
 						android:padding="15dp"
 						android:text="Gender"
+						android:fontFamily="@font/roboto"
 						android:textColor="@color/black"
 						android:textSize="20sp" />
 						<ImageView
@@ -171,6 +176,7 @@
 							android:gravity="center_vertical"
 							android:padding="15dp"
 							android:text="Preferred Gender"
+							android:fontFamily="@font/roboto"
 							android:textSize="20sp"
 							android:textColor="@color/black" />
 						<ImageView
@@ -197,6 +203,7 @@
 						android:gravity="center_vertical"
 						android:padding="15dp"
 						android:text="Age"
+						android:fontFamily="@font/roboto"
 						android:textSize="20sp"
 						android:textColor="@color/black" />
 						<ImageView
@@ -223,6 +230,7 @@
 						android:gravity="center_vertical"
 						android:padding="15dp"
 						android:text="Date of Birth"
+						android:fontFamily="@font/roboto"
 						android:textSize="20sp"
 						android:textColor="@color/black" />
 						<ImageView
@@ -249,6 +257,7 @@
 						android:gravity="center_vertical"
 						android:padding="15dp"
 						android:text="Mother Tongue"
+						android:fontFamily="@font/roboto"
 						android:textSize="20sp"
 						android:textColor="@color/black" />
 						<ImageView
@@ -277,6 +286,7 @@
 							android:gravity="center_vertical"
 							android:padding="15dp"
 							android:text="Education"
+							android:fontFamily="@font/roboto"
 							android:textSize="20sp"
 							android:textColor="@color/black" />
 						<ImageView
@@ -304,6 +314,7 @@
 							android:gravity="center_vertical"
 							android:padding="15dp"
 							android:text="Job"
+							android:fontFamily="@font/roboto"
 							android:textColor="@color/black"
 							android:textSize="20sp" />
 						<ImageView
@@ -333,6 +344,7 @@
 							android:gravity="center_vertical"
 							android:padding="15dp"
 							android:text="Marital Status"
+							android:fontFamily="@font/roboto"
 							android:textSize="20sp"
 							android:textColor="@color/black" />
 
@@ -361,6 +373,7 @@
 							android:gravity="center_vertical"
 							android:padding="15dp"
 							android:text="Description"
+							android:fontFamily="@font/roboto"
 							android:textSize="20sp"
 							android:textColor="@color/black" />
 
@@ -382,14 +395,15 @@
 						android:layout_marginEnd="08dp"
 						android:layout_marginTop="8dp">
 
-					<TextView
-						android:id="@+id/text"
-						android:layout_width="match_parent"
-						android:layout_height="wrap_content"
-						android:padding="15dp"
-						android:text="In case we get to know that your profile picture and Account Details are Fake while Verifing, We Would Block Your Account Permanetly."
-						android:textSize="18sp"
-						android:textColor="@color/black" />
+						<TextView
+							android:id="@+id/text"
+							android:layout_width="match_parent"
+							android:layout_height="wrap_content"
+							android:padding="15dp"
+							android:fontFamily="@font/poppins_black"
+							android:text="In case we get to know that your profile picture and Account Details are Fake while Verifing, We Would Block Your Account Permanetly."
+							android:textColor="@color/black"
+							android:textSize="18sp" />
 					</androidx.cardview.widget.CardView>
 
 					<androidx.cardview.widget.CardView
@@ -405,13 +419,14 @@
 							android:id="@+id/profile"
 							android:layout_width="match_parent"
 							android:layout_height="wrap_content"
+							android:background="@drawable/allbackgroundbuttons"
 							android:gravity="center"
 							android:padding="16dp"
 							android:text="View Profile"
+							android:fontFamily="@font/poppins_black"
 							android:textColor="@color/black"
 							android:textSize="20sp"
-							android:textStyle="bold"
-							android:background="@drawable/allbackgroundbuttons"/>
+							android:textStyle="bold" />
 					</androidx.cardview.widget.CardView>
 
 		</LinearLayout>

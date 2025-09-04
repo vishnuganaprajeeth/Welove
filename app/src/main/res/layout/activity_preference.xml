@@ -22,6 +22,7 @@
 			android:theme="@style/ThemeOverlay.AppCompat.Dark.ActionBar"
 			app:navigationIcon="@drawable/ic_back"
 			app:title="Preferences"
+			android:fontFamily="@font/poppins_black"
 			app:titleTextColor="@color/black"
 			app:popupTheme="@style/ThemeOverlay.AppCompat.Light"
 			app:titleTextAppearance="@style/ToolbarTitleStyle" />
@@ -109,6 +110,7 @@
 						android:layout_height="wrap_content"
 						android:layout_gravity="center"
 						android:text="Your Current Location"
+						android:fontFamily="@font/poppins_black"
 						android:textColor="@color/black"
 						android:textSize="18sp"
 						android:textStyle="bold" />
@@ -126,6 +128,7 @@
 							android:layout_gravity="center_vertical"
 							android:layout_marginStart="10dp"
 							android:layout_weight="1"
+							android:fontFamily="@font/roboto"
 							android:text="Update  Location"
 							android:textColor="@color/black"
 							android:textSize="18sp"
@@ -140,6 +143,7 @@
 							android:layout_marginEnd="5dp"
 							android:background="@drawable/update_button"
 							android:text="Update"
+							android:fontFamily="@font/poppins_black"
 							android:textColor="@color/black"
 							android:textStyle="bold" />
 					</LinearLayout>
@@ -172,6 +176,7 @@
 						android:layout_gravity="center"
 						android:text="Hide your Location"
 						android:textColor="@color/black"
+						android:fontFamily="@font/poppins_black"
 						android:textSize="18sp"
 						android:textStyle="bold" />
 
@@ -182,6 +187,7 @@
 						android:layout_gravity="center"
 						android:text="Hide your location"
 						android:textSize="14sp"
+						android:fontFamily="@font/roboto"
 						android:textStyle="bold"
 						android:thumb="@drawable/ic_circle" />
 				</LinearLayout>
@@ -211,6 +217,7 @@
 						android:layout_gravity="center"
 						android:text="Age  18yrs : 60yrs"
 						android:textColor="@color/black"
+						android:fontFamily="@font/poppins_black"
 						android:textSize="18sp"
 						android:textStyle="bold" />
 
@@ -247,6 +254,7 @@
 						android:layout_height="wrap_content"
 						android:layout_gravity="center"
 						android:text="Hide your Age"
+						android:fontFamily="@font/poppins_black"
 						android:textColor="@color/black"
 						android:textSize="18sp"
 						android:textStyle="bold" />
@@ -256,6 +264,7 @@
 						android:layout_width="match_parent"
 						android:layout_height="50dp"
 						android:layout_gravity="center"
+						android:fontFamily="@font/roboto"
 						android:text="Your Age is Visible now"
 						android:thumb="@drawable/ic_circle" />
 				</LinearLayout>
@@ -283,6 +292,7 @@
 						android:layout_height="wrap_content"
 						android:layout_gravity="center"
 						android:text="Hide your Name"
+						android:fontFamily="@font/poppins_black"
 						android:textColor="@color/black"
 						android:textSize="18sp"
 						android:textStyle="bold" />
@@ -292,6 +302,7 @@
 						android:layout_width="match_parent"
 						android:layout_height="50dp"
 						android:layout_gravity="center"
+						android:fontFamily="@font/roboto"
 						android:text="Hide your name"
 						android:thumb="@drawable/ic_circle" />
 				</LinearLayout>
@@ -323,6 +334,7 @@
 						android:text="Hide Profile:"
 						android:textColor="@color/black"
 						android:textSize="18sp"
+						android:fontFamily="@font/poppins_black"
 						android:textStyle="bold" />
 
 					<Switch
@@ -330,6 +342,7 @@
 						android:layout_width="match_parent"
 						android:layout_height="50dp"
 						android:layout_gravity="center"
+						android:fontFamily="@font/roboto"
 						android:text="Your Profile is Visible now"
 						android:thumb="@drawable/ic_circle" />
 				</LinearLayout>
@@ -365,6 +378,7 @@
 						android:layout_height="wrap_content"
 						android:layout_gravity="center"
 						android:text="Hot Profiles:"
+						android:fontFamily="@font/poppins_black"
 						android:textColor="@color/white"
 						android:textSize="18sp"
 						android:textStyle="bold" />
@@ -380,6 +394,7 @@
 						android:layout_gravity="center"
 						android:textColor="@color/white"
 						android:textStyle="bold"
+						android:fontFamily="@font/roboto"
 						android:text="Only View Hot Profiles"
 						android:thumb="@drawable/hott" />
 				</LinearLayout>
@@ -402,6 +417,7 @@
 					android:layout_margin="0dp"
 					android:background="@drawable/allbackgroundbuttons"
 					android:padding="15dp"
+					android:fontFamily="@font/poppins_black"
 					android:text="View Profile"
 					android:textColor="@color/black"
 					android:textSize="14sp"

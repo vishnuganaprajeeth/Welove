@@ -22,6 +22,7 @@
 			android:theme="@style/ThemeOverlay.AppCompat.Dark.ActionBar"
 			app:navigationIcon="@drawable/ic_back"
 			app:title="Liked"
+			android:fontFamily="@font/poppins_black"
 			app:titleTextColor="@color/black"
 			app:popupTheme="@style/ThemeOverlay.AppCompat.Light"
 			app:titleTextAppearance="@style/ToolbarTitleStyle" />
@@ -47,6 +48,7 @@
 			android:layout_width="wrap_content"
 			android:layout_height="wrap_content"
 			android:text="Users You Liked"
+			android:fontFamily="@font/poppins_black"
 			android:layout_gravity="center_vertical"
 			android:layout_marginStart="05dp"
 			/>
@@ -90,6 +92,7 @@
 		android:layout_alignParentBottom="true"
 		android:gravity="center"
 		android:text="You haven't like any User  !"
+		android:fontFamily="@font/roboto"
 		android:textColor="@color/black"
 		android:textSize="18sp"
 		android:textStyle="bold"

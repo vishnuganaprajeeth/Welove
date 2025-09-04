@@ -22,6 +22,7 @@
 			android:theme="@style/ThemeOverlay.AppCompat.Dark.ActionBar"
 			app:navigationIcon="@drawable/ic_back"
 			app:title="Edit images"
+			android:fontFamily="@font/poppins_black"
 			app:titleTextColor="@color/black"
 			app:popupTheme="@style/ThemeOverlay.AppCompat.Light"
 			app:titleTextAppearance="@style/ToolbarTitleStyle" />
@@ -79,6 +80,7 @@
 				android:layout_marginTop="0dp"
 				android:gravity="center_horizontal|center|center_vertical"
 				android:text="Profile Image"
+				android:fontFamily="@font/poppins_black"
 				android:textColor="@color/black"
 				android:textSize="18sp"
 				android:textStyle="bold" />
@@ -330,6 +332,7 @@
 				android:layout_width="match_parent"
 				android:layout_height="wrap_content"
 				android:text="Tips:"
+				android:fontFamily="@font/poppins_black"
 				android:textColor="#3DF245"
 				android:textSize="20sp" />
 
@@ -339,6 +342,7 @@
 				android:layout_height="wrap_content"
 				android:text="Don't Upload Cat,Dog,Flowers that kind of images because no One Likes(Swipe Right) your Profile Presenting Image  is  everything ."
 				android:textColor="@color/black"
+				android:fontFamily="@font/poppins_black"
 				android:textSize="14sp"
 				android:textStyle="italic" />
 
@@ -346,6 +350,7 @@
 				android:id="@+id/text3"
 				android:layout_width="match_parent"
 				android:layout_height="wrap_content"
+				android:fontFamily="@font/poppins_black"
 				android:text="In case we get to know that your profile picture and Account Details are Fake while Verifing, We Would Block Your Account Permanetly."
 				android:textColor="@color/black"
 				android:textSize="14sp"

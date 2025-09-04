@@ -2,7 +2,6 @@ package in.Welove.Message;
 
 import android.content.Intent;
 import android.os.Bundle;
-import android.view.View;
 import android.widget.Button;
 import androidx.appcompat.widget.Toolbar;
 import androidx.viewpager.widget.ViewPager;
@@ -36,13 +35,10 @@ public class MessageActivity extends BaseActivity {
             getSupportActionBar().setDisplayHomeAsUpEnabled(true);
             getSupportActionBar().setDisplayShowHomeEnabled(true);
         }
-        toolbar.setNavigationOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                Intent intent = new Intent(MessageActivity.this, HomeActivity.class);
-                startActivity(intent);
-                finish();
-            }
+        toolbar.setNavigationOnClickListener(v -> {
+            Intent intent = new Intent(MessageActivity.this, HomeActivity.class);
+            startActivity(intent);
+            finish();
         });
 
     }
@@ -52,7 +48,6 @@ public class MessageActivity extends BaseActivity {
 
         matchedUsersButton = findViewById(R.id.matched_users_button);
     }
-
     private void setupViewPager() {
         TabsAccessorAdapter adapter = new TabsAccessorAdapter(getSupportFragmentManager());
         adapter.addFragment(new AllFragment(), "All");
@@ -66,7 +61,6 @@ public class MessageActivity extends BaseActivity {
             }
         });
     }
-
     private void setupButtonListeners() {
         allButton.setOnClickListener(v -> {
             viewPager.setCurrentItem(0);
@@ -77,12 +71,10 @@ public class MessageActivity extends BaseActivity {
             updateTabSelection(1);
         });
     }
-
     private void setDefaultTab() {
         viewPager.setCurrentItem(0);
         updateTabSelection(0);
     }
-
     private void updateTabSelection(int position) {
         boolean isAllSelected = position == 0;
         boolean isMatchedUsersSelected = position == 1;

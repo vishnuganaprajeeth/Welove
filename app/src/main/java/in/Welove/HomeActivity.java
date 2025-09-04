@@ -2,22 +2,9 @@ package in.Welove;
 
 import android.content.Intent;
 import android.content.SharedPreferences;
-import android.os.Bundle;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
 import android.util.Log;
-import android.view.View;
-import android.widget.ImageButton;
-import android.widget.ImageView;
-import android.widget.TextView;
-import android.widget.Toast;
-import androidx.annotation.NonNull;
-import androidx.fragment.app.Fragment;
-import androidx.fragment.app.FragmentManager;
-import com.google.android.gms.ads.AdRequest;
-import com.google.android.gms.ads.AdView;
-import com.google.android.gms.ads.MobileAds;
-import com.google.android.material.badge.BadgeDrawable;
-import com.google.android.material.bottomnavigation.BottomNavigationView;
-import com.google.firebase.FirebaseApp;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.database.DataSnapshot;
@@ -25,14 +12,28 @@ import com.google.firebase.database.DatabaseError;
 import com.google.firebase.database.DatabaseReference;
 import com.google.firebase.database.FirebaseDatabase;
 import com.google.firebase.database.ValueEventListener;
+import com.google.firebase.storage.FirebaseStorage;
+import com.google.firebase.storage.StorageReference;
+import com.google.mlkit.vision.face.FaceDetection;
+import com.google.mlkit.vision.face.FaceDetector;
+import com.google.mlkit.vision.face.FaceDetectorOptions;
+import com.google.mlkit.vision.common.InputImage;
+import android.os.Bundle;
+import android.view.View;
+import android.widget.ImageButton;
+import android.widget.ImageView;
+import android.widget.TextView;
+import androidx.annotation.NonNull;
+import androidx.fragment.app.Fragment;
+import androidx.fragment.app.FragmentManager;
+import com.google.android.gms.ads.AdRequest;
+import com.google.android.gms.ads.AdView;
+import com.google.android.material.badge.BadgeDrawable;
+import com.google.android.material.bottomnavigation.BottomNavigationView;
+import com.google.firebase.FirebaseApp;
 import com.google.firebase.messaging.FirebaseMessaging;
 import com.squareup.picasso.Picasso;
-import java.text.ParseException;
-import java.text.SimpleDateFormat;
-import java.util.Date;
-import java.util.HashMap;
-import java.util.Locale;
-import java.util.Map;
+import java.io.File;
 import de.hdodenhof.circleimageview.CircleImageView;
 import in.Welove.Authentication.LoginActivity1;
 import in.Welove.Fragments.HomeFragment;
@@ -41,22 +42,18 @@ import in.Welove.Fragments.NotificationFragment;
 import in.Welove.Fragments.ProfileFragment;
 import in.Welove.Message.MessageActivity;
 import in.Welove.Model.User;
+import in.Welove.Profile.EditImageActivity;
 import in.Welove.Profile.PreferenceActivity;
-import in.Welove.Profile.ProfileActivity;
-
 
 public class HomeActivity extends BaseActivity {
 
     private static final String TAG = "HomeActivity";
     private BottomNavigationView bottomNavigationView;
-    private Fragment selectedFragment = null;
-    private FirebaseAuth mAuth;
     private DatabaseReference userRef;
     private CircleImageView profileimage;
     private FirebaseUser currentUser;
-    private ImageView preferences,searchoption;
-    private ImageButton message;
-    private static final int PERMISSION_REQUEST_CODE = 100;
+    private ImageView preferences, searchoption;
+    private ImageButton notification;
     private CustomDialog customDialog;
 
     @Override
@@ -64,26 +61,27 @@ public class HomeActivity extends BaseActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_home);
 
-        MobileAds.initialize(this, initializationStatus -> {});
         loadBannerAd();
+
         FirebaseApp.initializeApp(this);
-        checkPremiumStatus();
         profileimage = findViewById(R.id.profileimage);
         preferences = findViewById(R.id.preferences);
-        message = findViewById(R.id.messages);
-        searchoption=findViewById(R.id.search_option);
+        notification = findViewById(R.id.notification);
+        searchoption = findViewById(R.id.search_option);
 
         preferences.setOnClickListener(v -> {
             Intent intent = new Intent(HomeActivity.this, PreferenceActivity.class);
             startActivity(intent);
         });
-        message.setOnClickListener(v -> {
-            Intent intent = new Intent(HomeActivity.this, MessageActivity.class);
-            startActivity(intent);
+        notification.setOnClickListener(v -> {
+            NotificationFragment notificationFragment = new NotificationFragment();
+            getSupportFragmentManager().beginTransaction()
+                    .replace(R.id.fragment_container, notificationFragment)
+                    .addToBackStack(null)
+                    .commit();
         });
-        profileimage.setOnClickListener(v -> startActivity(new Intent(HomeActivity.this, ProfileActivity.class)));
         searchoption.setOnClickListener(v -> startActivity(new Intent(HomeActivity.this, SearchActivity.class)));
-        mAuth = FirebaseAuth.getInstance();
+        FirebaseAuth mAuth = FirebaseAuth.getInstance();
         currentUser = mAuth.getCurrentUser();
 
         if (currentUser == null) {
@@ -94,12 +92,12 @@ public class HomeActivity extends BaseActivity {
             finish();
             return;
         }
-        countUnseenNotifications();
-        countUnreadMessages();
+
         userRef = FirebaseDatabase.getInstance().getReference().child("users").child(currentUser.getUid());
         if (NetworkUtil.isNetworkAvailable(this)) {
             loadUserProfile();
-        } else {showNoInternetDialog();
+        } else {
+            showNoInternetDialog();
         }
         bottomNavigationView = findViewById(R.id.bottom_navigation);
         bottomNavigationView.setOnNavigationItemSelectedListener(navListener);
@@ -109,7 +107,6 @@ public class HomeActivity extends BaseActivity {
             SharedPreferences.Editor editor = getSharedPreferences("PREFS", MODE_PRIVATE).edit();
             editor.putString("profileid", publisher);
             editor.apply();
-            Log.d(TAG, "Navigating to ProfileFragment with publisher ID: " + publisher);
             getSupportFragmentManager().beginTransaction().replace(R.id.fragment_container, new ProfileFragment()).commit();
             bottomNavigationView.setSelectedItemId(R.id.nav_profile); // Set profile as selected in nav
         } else {
@@ -125,59 +122,7 @@ public class HomeActivity extends BaseActivity {
                     }
                 });
         getFCMToken();
-        initializeHotSubscription();
     }
-
-
-    private void initializeHotSubscription() {
-        if (currentUser != null) {
-            DatabaseReference userRef = FirebaseDatabase.getInstance().getReference("users").child(currentUser.getUid());
-            userRef.addListenerForSingleValueEvent(new ValueEventListener() {
-                @Override
-                public void onDataChange(DataSnapshot dataSnapshot) {
-                    boolean hasHotProfile = dataSnapshot.hasChild("hotProfile");
-                    boolean hasHot = dataSnapshot.hasChild("hot");
-                    boolean hasHotStartDate = dataSnapshot.hasChild("hotStartDate");
-                    boolean hasHotEndDate = dataSnapshot.hasChild("hotEndDate");
-
-                    if (!hasHot || !hasHotStartDate || !hasHotEndDate||!hasHotProfile) {
-                        Map<String, Object> hotDetails = new HashMap<>();
-
-                        if (!hasHot) {
-                            hotDetails.put("hot", false);
-                        }
-                        if (!hasHotProfile) {
-                            hotDetails.put("hotProfile", false);
-                        }
-                        if (!hasHotStartDate) {
-                            hotDetails.put("hotStartDate", "");
-                        }
-                        if (!hasHotEndDate) {
-                            hotDetails.put("hotEndDate", "");
-                        }
-
-                        userRef.updateChildren(hotDetails)
-                                .addOnCompleteListener(task -> {
-                                    if (task.isSuccessful()) {
-                                        Log.d("Firebase", "Successfully updated missing hot subscription fields for user.");
-                                    } else {
-                                        Log.e("Firebase", "Failed to update missing hot subscription fields.");
-                                    }
-                                });
-                    } else {
-                        // If all fields already exist, no update is needed
-                        Log.d("Firebase", "User already has hot subscription details.");
-                    }
-                }
-
-                @Override
-                public void onCancelled(DatabaseError databaseError) {
-                    Log.e("FirebaseError", "Error fetching user data: " + databaseError.getMessage());
-                }
-            });
-        }
-    }
-
     private void getFCMToken() {
         FirebaseMessaging.getInstance().getToken()
                 .addOnCompleteListener(task -> {
@@ -203,13 +148,16 @@ public class HomeActivity extends BaseActivity {
         adView.loadAd(adRequest);
     }
     private final BottomNavigationView.OnNavigationItemSelectedListener navListener = item -> {
-
-       if (item.getItemId() == R.id.nav_home) {
+        Fragment selectedFragment = null;
+        if (item.getItemId() == R.id.nav_home) {
             selectedFragment = new HomeFragment();
         } else if (item.getItemId() == R.id.nav_matched) {
             selectedFragment = new MatchedFragment();
-        } else if (item.getItemId() == R.id.nav_noti) {
-            selectedFragment = new NotificationFragment();
+        } else if (item.getItemId() == R.id.nav_mess) {
+            // Navigate to MessageActivity
+            Intent intent = new Intent(this, MessageActivity.class);
+            startActivity(intent);
+            return true; // Returning true because navigation is handled
         } else if (item.getItemId() == R.id.nav_profile) {
             SharedPreferences.Editor editor = getSharedPreferences("PREFS", MODE_PRIVATE).edit();
             editor.putString("profileid", FirebaseAuth.getInstance().getCurrentUser().getUid());
@@ -219,7 +167,10 @@ public class HomeActivity extends BaseActivity {
             return false;
         }
         if (selectedFragment != null) {
-            getSupportFragmentManager().beginTransaction().replace(R.id.fragment_container, selectedFragment).addToBackStack(null).commit();
+            getSupportFragmentManager().beginTransaction()
+                    .replace(R.id.fragment_container, selectedFragment)
+                    .addToBackStack(null)
+                    .commit();
             return true;
         }
         return false;
@@ -240,6 +191,7 @@ public class HomeActivity extends BaseActivity {
                     Log.e(TAG, "No data available for the user");
                 }
             }
+
             @Override
             public void onCancelled(@NonNull DatabaseError databaseError) {
                 Log.e(TAG, "DatabaseError: " + databaseError.getMessage());
@@ -256,14 +208,14 @@ public class HomeActivity extends BaseActivity {
             @Override
             public void onDataChange(@NonNull DataSnapshot dataSnapshot) {
                 int unseenCount = (int) dataSnapshot.getChildrenCount();
+                TextView badge = findViewById(R.id.message_badge);
                 if (unseenCount > 0) {
-                    BadgeDrawable badgeDrawable = bottomNavigationView.getOrCreateBadge(R.id.nav_noti);
-                    badgeDrawable.setVisible(true);
-                    badgeDrawable.setNumber(unseenCount);
+                    badge.setVisibility(View.VISIBLE);
+                    badge.setText(String.valueOf(unseenCount));
                 } else {
-
-                    bottomNavigationView.removeBadge(R.id.nav_noti);
+                    badge.setVisibility(View.GONE);
                 }
+
             }
             @Override
             public void onCancelled(@NonNull DatabaseError databaseError) {
@@ -291,97 +243,19 @@ public class HomeActivity extends BaseActivity {
                         }
                     }
                 }
-                TextView badge = findViewById(R.id.message_badge);
                 if (unreadCount > 0) {
-                    badge.setVisibility(View.VISIBLE);
-                    badge.setText(String.valueOf(unreadCount));
+                    BadgeDrawable badgeDrawable = bottomNavigationView.getOrCreateBadge(R.id.nav_mess);
+                    badgeDrawable.setVisible(true);
+                    badgeDrawable.setBackgroundColor(getResources().getColor(R.color.your_checkbox_color));
+                    badgeDrawable.setNumber(unreadCount);
                 } else {
-                    badge.setVisibility(View.GONE);
+
+                    bottomNavigationView.removeBadge(R.id.nav_mess);
                 }
             }
             @Override
             public void onCancelled(@NonNull DatabaseError databaseError) {
                 Log.e(TAG, "Error fetching chatlist: " + databaseError.getMessage());
-            }
-        });
-    }
-    @Override
-    protected void onResume() {
-        super.onResume();
-        countUnreadMessages();
-    }
-    private void checkPremiumStatus() {
-        if (currentUser == null) {
-            Log.e("UserError", "Current user is null");
-            return;
-        }
-        userRef = FirebaseDatabase.getInstance().getReference().child("users").child(currentUser.getUid());
-        if (userRef != null) {
-            userRef.addListenerForSingleValueEvent(new ValueEventListener() {
-                @Override
-                public void onDataChange(DataSnapshot dataSnapshot) {
-                    String premiumEndDate = dataSnapshot.child("premiumEndDate").getValue(String.class);
-                    String hotEndDate= dataSnapshot.child("hotEndDate").getValue(String.class);
-                    if (premiumEndDate != null) {
-                        SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd", Locale.getDefault());
-                        Date currentDate = new Date();
-                        try {
-                            Date endDate = dateFormat.parse(premiumEndDate);
-                            if (endDate != null && currentDate.after(endDate)) {
-                                endPremiumUserSubscription();
-                            }
-                        } catch (ParseException e) {
-                            e.printStackTrace();
-                        }
-                    }
-                    if (hotEndDate != null) {
-                        SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd", Locale.getDefault());
-                        Date currentDate = new Date();
-                        try {
-                            Date endDate = dateFormat.parse(hotEndDate);
-                            if (endDate != null && currentDate.after(endDate)) {
-                                endHotUserSubscription();
-                            }
-                        } catch (ParseException e) {
-                            e.printStackTrace();
-                        }
-                    }
-                }
-                @Override
-                public void onCancelled(DatabaseError databaseError) {
-                    Log.e("FirebaseError", "Error checking premium status: " + databaseError.getMessage());
-                }
-            });
-        } else {
-            Log.e("DatabaseError", "User reference is null");
-        }
-    }
-    private void endHotUserSubscription() {
-        Map<String, Object> hotDetails = new HashMap<>();
-        hotDetails.put("hotProfile", false);
-        hotDetails.put("hot", false); // Set hot to false
-        hotDetails.put("hotStartDate", "");
-        hotDetails.put("hotEndDate", "");
-        userRef.updateChildren(hotDetails).addOnCompleteListener(task -> {
-            if (task.isSuccessful()) {
-                Toast.makeText(HomeActivity.this, "Your Hot subscription has ended.", Toast.LENGTH_SHORT).show();
-            } else {
-                Toast.makeText(HomeActivity.this, "Failed to update Hot subscription status. Please try again.", Toast.LENGTH_SHORT).show();
-            }
-        });
-    }
-    private void endPremiumUserSubscription() {
-        Map<String, Object> premiumDetails = new HashMap<>();
-        premiumDetails.put("p", false);
-        premiumDetails.put("pp", false);
-        premiumDetails.put("premiumStartDate", "");
-        premiumDetails.put("premiumEndDate", "");
-        userRef.updateChildren(premiumDetails).addOnCompleteListener(task -> {
-            if (task.isSuccessful()) {
-                Toast.makeText(HomeActivity.this, "Your premium subscription has ended.", Toast.LENGTH_SHORT).show();
-
-            } else {
-                Toast.makeText(HomeActivity.this, "Failed to update subscription status. Please try again.", Toast.LENGTH_SHORT).show();
             }
         });
     }
@@ -391,10 +265,105 @@ public class HomeActivity extends BaseActivity {
                 "No Internet Connection",
                 "Please check your internet connectivity and try again.",
                 v -> customDialog.dismiss(),
-                true // Hide the cancel button
+                true
         );
     }
+    private void checkImageUrl() {
+        FirebaseUser currentUser = FirebaseAuth.getInstance().getCurrentUser();
+        if (currentUser != null) {
+            String userId = currentUser.getUid();
+            DatabaseReference userRef = FirebaseDatabase.getInstance().getReference().child("users").child(userId);
 
+            userRef.addListenerForSingleValueEvent(new ValueEventListener() {
+                @Override
+                public void onDataChange(DataSnapshot dataSnapshot) {
+                    String imageUrl = dataSnapshot.child("imageurl").getValue(String.class);
+                    if (imageUrl == null || imageUrl.isEmpty()) {
+                        showImageUploadDialog();
+                    } else {
+                        checkFaceInImage(imageUrl);
+                    }
+                }
+                @Override
+                public void onCancelled(DatabaseError databaseError) {
+                    Log.e("Firebase", "Error: " + databaseError.getMessage());
+                }
+            });
+        }
+    }
+    private void checkFaceInImage(String imageUrl) {
+
+        StorageReference storageReference = FirebaseStorage.getInstance().getReferenceFromUrl(imageUrl);
+        File localFile = new File(getCacheDir(), "profile_image.jpg");
+        storageReference.getFile(localFile).addOnSuccessListener(taskSnapshot -> {
+            Bitmap bitmap = BitmapFactory.decodeFile(localFile.getAbsolutePath());
+            detectFaceInImage(bitmap);
+        }).addOnFailureListener(e -> {
+            Log.e("Firebase", "Image download failed: " + e.getMessage());
+            showImageUploadDialog();
+        });
+    }
+    private void detectFaceInImage(Bitmap bitmap) {
+        FaceDetectorOptions options = new FaceDetectorOptions.Builder()
+                .setPerformanceMode(FaceDetectorOptions.PERFORMANCE_MODE_FAST)
+                .setLandmarkMode(FaceDetectorOptions.LANDMARK_MODE_ALL)
+                .setClassificationMode(FaceDetectorOptions.CLASSIFICATION_MODE_ALL)
+                .build();
+        FaceDetector detector = FaceDetection.getClient(options);
+        InputImage inputImage = InputImage.fromBitmap(bitmap, 0);
+        detector.process(inputImage)
+                .addOnSuccessListener(faces -> {
+                    if (faces.isEmpty()) {
+                        showFaceImageUploadDialog();
+                    } else {
+                        Log.d("FaceDetection", "Face detected!");
+                    }
+                })
+                .addOnFailureListener(e -> {
+                    Log.e("FaceDetection", "Face detection failed: " + e.getMessage());
+                    showImageUploadDialog();
+                });
+    }
+    private void showImageUploadDialog() {
+        customDialog = new CustomDialog(this);
+        customDialog.show(
+                "No Profile Image Found",
+                "Please upload an image. Without an image, you will be unable to proceed further. If not, you'll be logged out.",
+                v -> {
+                    Intent intent = new Intent(HomeActivity.this, EditImageActivity.class);
+                    startActivity(intent);
+                    customDialog.dismiss();
+                },
+                false
+        );
+        customDialog.setNegativeButton("Cancel", v -> {
+            FirebaseAuth.getInstance().signOut();
+            Intent intent = new Intent(HomeActivity.this, LoginActivity1.class);
+            startActivity(intent);
+            finish();
+            customDialog.dismiss();
+        });
+    }
+    private void showFaceImageUploadDialog() {
+        customDialog = new CustomDialog(this);
+        customDialog.show(
+                "No Face Detected",
+                "To continue, please upload a valid profile image that clearly shows your face. You won't be able to proceed further without an image.",
+                v -> {
+                    Intent intent = new Intent(HomeActivity.this, EditImageActivity.class);
+                    startActivity(intent);
+                    customDialog.dismiss();
+                },
+                false
+        );
+        customDialog.setNegativeButton("Cancel", v -> {
+            FirebaseAuth.getInstance().signOut();
+            Intent intent = new Intent(HomeActivity.this, LoginActivity1.class);
+            startActivity(intent);
+            finish();
+            customDialog.dismiss();
+        });
+    }
     @Override
     public void onBackPressed() {
         FragmentManager fragmentManager = getSupportFragmentManager();
@@ -406,13 +375,24 @@ public class HomeActivity extends BaseActivity {
                     "Exit Confirmation",
                     "Are you sure you want to exit the app?",
                     v -> {
-                        finish(); // Close the activity
+                        finish();
                     },
-                    false // Do not hide the cancel button
+                    false
             );
             customDialog.setNegativeButton("Cancel", v -> customDialog.dismiss());
-
         }
         super.onBackPressed();
+    }
+    @Override
+    protected void onResume() {
+        super.onResume();
+        countUnseenNotifications();
+        countUnreadMessages();
+        getFCMToken();
+        checkImageUrl();
+    }
+    @Override
+    protected void onDestroy() {
+        super.onDestroy();
     }
 }

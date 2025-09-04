@@ -10,10 +10,13 @@ import androidx.work.WorkerParameters;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.database.DatabaseReference;
 import com.google.firebase.database.FirebaseDatabase;
+import com.google.android.gms.tasks.Task;
+import com.google.android.gms.tasks.Tasks;
 
 public class DeleteMessageWorker extends Worker {
-    public static final String MESSAGE_ID = "message_id";
-    public static final String RECEIVER_ID = "receiver_id";
+
+    public static final String MESSAGE_ID = "MESSAGE_ID";
+    public static final String RECEIVER_ID = "RECEIVER_ID";
 
     public DeleteMessageWorker(@NonNull Context context, @NonNull WorkerParameters workerParams) {
         super(context, workerParams);
@@ -22,47 +25,52 @@ public class DeleteMessageWorker extends Worker {
     @NonNull
     @Override
     public Result doWork() {
+        // Get the input data
         String messageId = getInputData().getString(MESSAGE_ID);
         String receiverId = getInputData().getString(RECEIVER_ID);
-        String currentUserId = FirebaseAuth.getInstance().getCurrentUser().getUid();
+        String senderId = FirebaseAuth.getInstance().getCurrentUser() != null ? FirebaseAuth.getInstance().getCurrentUser().getUid() : null;
 
-        if (messageId != null && receiverId != null) {
-            // Reference for the current user (sender)
-            DatabaseReference senderMessageRef = FirebaseDatabase.getInstance()
-                    .getReference("users")
-                    .child(currentUserId)
-                    .child("Chatlist")
-                    .child(receiverId)
-                    .child("Chats")
-                    .child(messageId);
-
-            // Reference for the receiver
-            DatabaseReference receiverMessageRef = FirebaseDatabase.getInstance()
-                    .getReference("users")
-                    .child(receiverId)
-                    .child("Chatlist")
-                    .child(currentUserId)
-                    .child("Chats")
-                    .child(messageId);
-
-            // Delete the message for both sender and receiver
-            senderMessageRef.removeValue().addOnCompleteListener(task -> {
-                if (task.isSuccessful()) {
-                    Log.d("DeleteMessageWorker", "Message deleted successfully for sender.");
-                } else {
-                    Log.e("DeleteMessageWorker", "Error deleting message for sender: " + task.getException());
-                }
-            });
-
-            receiverMessageRef.removeValue().addOnCompleteListener(task -> {
-                if (task.isSuccessful()) {
-                    Log.d("DeleteMessageWorker", "Message deleted successfully for receiver.");
-                } else {
-                    Log.e("DeleteMessageWorker", "Error deleting message for receiver: " + task.getException());
-                }
-            });
+        if (messageId == null || receiverId == null || senderId == null) {
+            Log.e("DeleteMessageWorker", "Missing parameters.");
+            return Result.failure();
         }
 
+        Log.d("DeleteMessageWorker", "Started deleting message: " + messageId);
+
+        FirebaseDatabase database = FirebaseDatabase.getInstance();
+
+        // Reference to sender and receiver message
+        DatabaseReference senderMessageRef = database.getReference("users")
+                .child(senderId)
+                .child("Chatlist")
+                .child(receiverId)
+                .child("Chats")
+                .child(messageId);
+
+        DatabaseReference receiverMessageRef = database.getReference("users")
+                .child(receiverId)
+                .child("Chatlist")
+                .child(senderId)
+                .child("Chats")
+                .child(messageId);
+
+        // Perform removal tasks
+        Task<Void> deleteSenderMessage = senderMessageRef.removeValue();
+        Task<Void> deleteReceiverMessage = receiverMessageRef.removeValue();
+
+        // Use Tasks.whenAll to wait for all tasks to finish
+        Task<Void> allTasks = Tasks.whenAll(deleteSenderMessage, deleteReceiverMessage);
+
+        // Add onCompleteListener to handle the result of both deletions
+        allTasks.addOnCompleteListener(task -> {
+            if (task.isSuccessful()) {
+                Log.d("DeleteMessageWorker", "Message deleted from both sender and receiver: " + messageId);
+            } else {
+                Log.e("DeleteMessageWorker", "Failed to delete message: " + messageId);
+            }
+        });
+
+        // Return success once the deletion is complete
         return Result.success();
     }
 }

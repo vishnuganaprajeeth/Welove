@@ -29,6 +29,7 @@
 					android:layout_height="wrap_content"
 					android:text="Notifications"
 					android:textSize="18sp"
+					android:fontFamily="@font/poppins_black"
 					android:textStyle="bold"
 					android:textColor="@android:color/black"
 					android:paddingStart="16dp" />
@@ -60,6 +61,7 @@
 		android:layout_width="match_parent"
 		android:layout_height="match_parent"
 		android:gravity="center"
+		android:fontFamily="@font/roboto"
 		android:text="No notifications yet !"
 		android:textSize="18sp"
 		android:textColor="@color/black"

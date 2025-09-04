@@ -1,6 +1,5 @@
 package in.Welove.Model;
 
-import java.util.Date;
 import java.util.List;
 import java.util.Map;
 
@@ -24,10 +23,7 @@ public class User {
     public String state;
     public String maritalStatus;
     public String motherTongue;
-    public String personality;
-    public String religion;
     public String prefGender;
-    private String lastSeen;
     private String phoneNumber;
     private String password;
     private String fcmToken;
@@ -46,14 +42,10 @@ public class User {
     private Boolean isProfileHidden;
     private Boolean pp;
     private Boolean p;
-    private String premiumEndDate;
-    private String premiumStartDate;
     private Boolean hot;
     private Boolean completeprofile;
     private Boolean hotProfieOrNormalProfile;
     private Boolean hotProfile;
-    private String hotStartDate;
-    private String hotEndDate;
     private Boolean status;
     private Map<String, Boolean> likesList;  // Use Map instead of List
     private Map<String, Boolean> visitsList;
@@ -63,14 +55,20 @@ public class User {
     private Map<String, Boolean> matches;
     private List<String> notifications;
     private double walletBalance;
-    private Long deletionRequestedAt;
+    private String deletionRequestedAt;
+    private Long timestamp1;
+    private String lastSeen;
+    private String premiumEndDate;
+    private String premiumStartDate;
+    private String hotStartDate;
+    private String hotEndDate;
 
 
 
     public User() {
     }
 
-    public User(String id, String name, String email, String age, String description, String dob, String educationLevel, String gender, String imageurl, String imageurl1, String imageurl2, String imageurl3, String imageurl4, String imageurl5, String jobType, String area, String state, String maritalStatus, String motherTongue, String personality, String religion, String prefGender, String lastSeen, String phoneNumber, String password, String fcmToken, Boolean hideAge, Boolean hideName, Boolean hideProfile, Boolean hideLocation, Boolean typing, double latitude, double longitude, int maxDistance, int ageRange, Boolean isLocationHidden, Boolean isAgeHidden, Boolean isNameHidden, Boolean isProfileHidden, Boolean pp, Boolean p, String premiumEndDate, String premiumStartDate, Boolean hot, Boolean completeprofile, Boolean hotProfieOrNormalProfile, Boolean hotProfile, String hotStartDate, String hotEndDate, Boolean status, Map<String, Boolean> likesList, Map<String, Boolean> visitsList, Map<String, Boolean> blockedList, Map<String, Boolean> likedList, Map<String, Boolean> dislikedList, Map<String, Boolean> matches, List<String> notifications, double walletBalance, Long deletionRequestedAt) {
+    public User(String id, String name, String email, String age, String description, String dob, String educationLevel, String gender, String imageurl, String imageurl1, String imageurl2, String imageurl3, String imageurl4, String imageurl5, String jobType, String area, String state, String maritalStatus, String motherTongue, String prefGender, String phoneNumber, String password, String fcmToken, Boolean hideAge, Boolean hideName, Boolean hideProfile, Boolean hideLocation, Boolean typing, double latitude, double longitude, int maxDistance, int ageRange, Boolean isLocationHidden, Boolean isAgeHidden, Boolean isNameHidden, Boolean isProfileHidden, Boolean pp, Boolean p, Boolean hot, Boolean completeprofile, Boolean hotProfieOrNormalProfile, Boolean hotProfile, Boolean status, Map<String, Boolean> likesList, Map<String, Boolean> visitsList, Map<String, Boolean> blockedList, Map<String, Boolean> likedList, Map<String, Boolean> dislikedList, Map<String, Boolean> matches, List<String> notifications, double walletBalance, String deletionRequestedAt, Long timestamp1, String lastSeen, String premiumEndDate, String premiumStartDate, String hotStartDate, String hotEndDate) {
         this.id = id;
         this.name = name;
         this.email = email;
@@ -90,10 +88,7 @@ public class User {
         this.state = state;
         this.maritalStatus = maritalStatus;
         this.motherTongue = motherTongue;
-        this.personality = personality;
-        this.religion = religion;
         this.prefGender = prefGender;
-        this.lastSeen = lastSeen;
         this.phoneNumber = phoneNumber;
         this.password = password;
         this.fcmToken = fcmToken;
@@ -112,14 +107,10 @@ public class User {
         this.isProfileHidden = isProfileHidden;
         this.pp = pp;
         this.p = p;
-        this.premiumEndDate = premiumEndDate;
-        this.premiumStartDate = premiumStartDate;
         this.hot = hot;
         this.completeprofile = completeprofile;
         this.hotProfieOrNormalProfile = hotProfieOrNormalProfile;
         this.hotProfile = hotProfile;
-        this.hotStartDate = hotStartDate;
-        this.hotEndDate = hotEndDate;
         this.status = status;
         this.likesList = likesList;
         this.visitsList = visitsList;
@@ -130,6 +121,12 @@ public class User {
         this.notifications = notifications;
         this.walletBalance = walletBalance;
         this.deletionRequestedAt = deletionRequestedAt;
+        this.timestamp1 = timestamp1;
+        this.lastSeen = lastSeen;
+        this.premiumEndDate = premiumEndDate;
+        this.premiumStartDate = premiumStartDate;
+        this.hotStartDate = hotStartDate;
+        this.hotEndDate = hotEndDate;
     }
 
     public String getId() {
@@ -284,36 +281,12 @@ public class User {
         this.motherTongue = motherTongue;
     }
 
-    public String getPersonality() {
-        return personality;
-    }
-
-    public void setPersonality(String personality) {
-        this.personality = personality;
-    }
-
-    public String getReligion() {
-        return religion;
-    }
-
-    public void setReligion(String religion) {
-        this.religion = religion;
-    }
-
     public String getPrefGender() {
         return prefGender;
     }
 
     public void setPrefGender(String prefGender) {
         this.prefGender = prefGender;
-    }
-
-    public String getLastSeen() {
-        return lastSeen;
-    }
-
-    public void setLastSeen(String lastSeen) {
-        this.lastSeen = lastSeen;
     }
 
     public String getPhoneNumber() {
@@ -460,22 +433,6 @@ public class User {
         this.p = p;
     }
 
-    public String getPremiumEndDate() {
-        return premiumEndDate;
-    }
-
-    public void setPremiumEndDate(String premiumEndDate) {
-        this.premiumEndDate = premiumEndDate;
-    }
-
-    public String getPremiumStartDate() {
-        return premiumStartDate;
-    }
-
-    public void setPremiumStartDate(String premiumStartDate) {
-        this.premiumStartDate = premiumStartDate;
-    }
-
     public Boolean getHot() {
         return hot;
     }
@@ -506,22 +463,6 @@ public class User {
 
     public void setHotProfile(Boolean hotProfile) {
         this.hotProfile = hotProfile;
-    }
-
-    public String getHotStartDate() {
-        return hotStartDate;
-    }
-
-    public void setHotStartDate(String hotStartDate) {
-        this.hotStartDate = hotStartDate;
-    }
-
-    public String getHotEndDate() {
-        return hotEndDate;
-    }
-
-    public void setHotEndDate(String hotEndDate) {
-        this.hotEndDate = hotEndDate;
     }
 
     public Boolean getStatus() {
@@ -596,11 +537,59 @@ public class User {
         this.walletBalance = walletBalance;
     }
 
-    public Long getDeletionRequestedAt() {
+    public String getDeletionRequestedAt() {
         return deletionRequestedAt;
     }
 
-    public void setDeletionRequestedAt(Long deletionRequestedAt) {
+    public void setDeletionRequestedAt(String deletionRequestedAt) {
         this.deletionRequestedAt = deletionRequestedAt;
+    }
+
+    public Long getTimestamp1() {
+        return timestamp1;
+    }
+
+    public void setTimestamp1(Long timestamp1) {
+        this.timestamp1 = timestamp1;
+    }
+
+    public String getLastSeen() {
+        return lastSeen;
+    }
+
+    public void setLastSeen(String lastSeen) {
+        this.lastSeen = lastSeen;
+    }
+
+    public String getPremiumEndDate() {
+        return premiumEndDate;
+    }
+
+    public void setPremiumEndDate(String premiumEndDate) {
+        this.premiumEndDate = premiumEndDate;
+    }
+
+    public String getPremiumStartDate() {
+        return premiumStartDate;
+    }
+
+    public void setPremiumStartDate(String premiumStartDate) {
+        this.premiumStartDate = premiumStartDate;
+    }
+
+    public String getHotStartDate() {
+        return hotStartDate;
+    }
+
+    public void setHotStartDate(String hotStartDate) {
+        this.hotStartDate = hotStartDate;
+    }
+
+    public String getHotEndDate() {
+        return hotEndDate;
+    }
+
+    public void setHotEndDate(String hotEndDate) {
+        this.hotEndDate = hotEndDate;
     }
 }

@@ -1,16 +1,11 @@
 package in.Welove.Adapter;
 
-import android.app.Activity;
-import android.app.AlertDialog;
 import android.content.Context;
 import android.content.Intent;
-import android.graphics.Color;
-import android.graphics.drawable.ColorDrawable;
 import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.Button;
 import android.widget.ImageView;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -22,23 +17,21 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.bumptech.glide.Glide;
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
 import com.google.firebase.auth.FirebaseAuth;
-import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.database.DataSnapshot;
 import com.google.firebase.database.DatabaseError;
 import com.google.firebase.database.DatabaseReference;
 import com.google.firebase.database.FirebaseDatabase;
 import com.google.firebase.database.ValueEventListener;
-import com.makeramen.roundedimageview.RoundedImageView;
 
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
 import in.Welove.CustomDialog;
-import in.Welove.FCM.FcmNotificationSender;
+import in.Welove.Helpers.MatchChecker;
 import in.Welove.Message.messagingActivity;
-import in.Welove.Model.Notification;
 import in.Welove.Model.User;
+import in.Welove.Helpers.NotificationHelper;
 import in.Welove.Profile.ProfileActivity;
 import in.Welove.R;
 import in.Welove.SubscriptionActivity;
@@ -129,7 +122,6 @@ public class UserAdapter extends RecyclerView.Adapter<UserAdapter.UserViewHolder
                                             );
                                             customDialog.setNegativeButton("Cancel", v -> customDialog.dismiss());
                                         }
-
                                     }
                                     @Override
                                     public void onCancelled(@NonNull DatabaseError databaseError) {
@@ -148,16 +140,13 @@ public class UserAdapter extends RecyclerView.Adapter<UserAdapter.UserViewHolder
                 });
             }
         });
-
-
         holder.itemView.setOnClickListener(v -> {
-
             Intent intent = new Intent(context, ProfileActivity.class);
             intent.putExtra("publisherid", user.getId());
-            addNotification(user.getId(), "visited", "Your profile was visited", " has visited your profile");
+            NotificationHelper.addNotification(user.getId(), "visited", "Your profile was visited", " has visited your profile");
             handleProfileVisit(user.getId());
             context.startActivity(intent);
-            sendUserActionNotification(user.getId(), "visit");
+            NotificationHelper.sendUserActionNotification(context, user.getId(),"visit");
         });
 
         holder.profileview.setOnClickListener(v -> {
@@ -165,8 +154,8 @@ public class UserAdapter extends RecyclerView.Adapter<UserAdapter.UserViewHolder
             intent.putExtra("publisherid", user.getId());
             context.startActivity(intent);
             handleProfileVisit(user.getId());
-            addNotification(user.getId(), "visited", "Your profile was visited", "Someone has visited your profile");
-            sendUserActionNotification(user.getId(), "visit");
+            NotificationHelper.addNotification(user.getId(), "visited", "Your profile was visited", "Someone has visited your profile");
+            NotificationHelper.sendUserActionNotification(context, user.getId(),"visit");
         });
     }
 
@@ -347,10 +336,7 @@ public class UserAdapter extends RecyclerView.Adapter<UserAdapter.UserViewHolder
         holder.dislikeButton.setImageResource(dislikedUsers.contains(user.getId()) ? R.drawable.disliked : R.drawable.dislike);
     }
     private void setupClickListeners(UserViewHolder holder, User user) {
-        holder.likeButton.setOnClickListener(v -> {
-            handleLikeClick(user);
-
-        });
+        holder.likeButton.setOnClickListener(v -> {handleLikeClick(user);});
         holder.dislikeButton.setOnClickListener(v -> handleDislikeClick(user));
     }
     private void handleLikeClick(User user) {
@@ -366,272 +352,38 @@ public class UserAdapter extends RecyclerView.Adapter<UserAdapter.UserViewHolder
         } else {
             likedUsers.add(userId);
             addToLikedList(userId);
-            sendUserActionNotification(user.getId(), "like");
-            addNotification(userId, "liked", "You have a new like", "Someone has liked your profile");
-            checkForMatch(user, currentUserId);
+            NotificationHelper.sendUserActionNotification(context,user.getId(),"like");
+            NotificationHelper.addNotification(userId,"liked","You have a new like", "Someone has liked your profile");
+            MatchChecker matchChecker = new MatchChecker(context.getApplicationContext());
+            matchChecker.checkForMatch(userId, currentUserId);
         }
         notifyDataSetChanged();
     }
-    private void addNotification(String targetedUserId, String notificationType, String title, String body) {
-        FirebaseUser currentUser = FirebaseAuth.getInstance().getCurrentUser();
-
-        if (currentUser == null) {
-            Log.e("Notification", "Current user is null");
+    private void handleDislikeClick(User user) {
+        String userId = user.getId();
+        String currentUserId = FirebaseAuth.getInstance().getCurrentUser().getUid();
+        if (dislikedUsers.contains(userId)) {
+            dislikedUsers.remove(userId);
+            removeFromDislikedList(userId);
+        } else if (likedUsers.contains(userId)) {
+            Toast.makeText(context, "Undo like before disliking", Toast.LENGTH_SHORT).show();
             return;
+        } else {
+            dislikedUsers.add(userId);
+            addToDislikedList(userId);
+            removeMatchFromFirebase(user);
         }
-
-        String currentUserId = currentUser.getUid();
-
-        if (targetedUserId == null || targetedUserId.isEmpty()) {
-            Log.e("Notification", "Targeted user ID is invalid");
-            return;
-        }
-
-        DatabaseReference userReference = FirebaseDatabase.getInstance().getReference("users").child(currentUserId);
-
-        userReference.addListenerForSingleValueEvent(new ValueEventListener() {
-            @Override
-            public void onDataChange(@NonNull DataSnapshot dataSnapshot) {
-                User currentUser = dataSnapshot.getValue(User.class);
-                if (currentUser == null) {
-                    Log.e("Notification", "Current user data is null");
-                    return;
-                }
-
-                String currentUsername = currentUser.getName();
-                String personalizedBody;
-
-                switch (notificationType) {
-                    case "liked":
-                        personalizedBody = String.format("%s has liked your profile", currentUsername);
-                        break;
-                    case "visited":
-                        personalizedBody = String.format("%s has visited your profile", currentUsername);
-                        break;
-                    case "match":
-                        personalizedBody = String.format("You and %s have a new Connection!", currentUsername);
-                        break;
-                    default:
-                        personalizedBody = body; // Use the default body if type doesn't match
-                        break;
-                }
-
-                DatabaseReference notificationRef = FirebaseDatabase.getInstance()
-                        .getReference("users")
-                        .child(targetedUserId)
-                        .child("Notifications")
-                        .push(); // Generate a unique ID for the notification
-
-                // Create a Notification object and set properties
-                Notification notification = new Notification();
-                notification.setNotificationId(notificationRef.getKey());
-                notification.setTitle(title);
-                notification.setBody(personalizedBody);
-                notification.setNotificationType(notificationType);
-                notification.setTimestamp(System.currentTimeMillis());
-                notification.setSeen(false);
-                notification.setOtheruserid(targetedUserId);
-                notification.setCurrentuserid(currentUserId);
-
-                // Push the notification to Firebase
-                notificationRef.setValue(notification).addOnCompleteListener(task -> {
-                    if (task.isSuccessful()) {
-                        Log.d("Notification", "Notification recorded successfully");
-                    } else {
-                        Log.e("Notification", "Failed to record notification", task.getException());
-                    }
-                });
-            }
-
-            @Override
-            public void onCancelled(@NonNull DatabaseError databaseError) {
-                Log.e("Notification", "Failed to fetch current user details", databaseError.toException());
-            }
-        });
-    }
-    private void matchNotification(String targetedUserId, String notificationType, String title, String body) {
-        FirebaseUser currentUser = FirebaseAuth.getInstance().getCurrentUser();
-
-        if (currentUser == null) {
-            Log.e("Notification", "Current user is null");
-            return;
-        }
-
-        String currentUserId = currentUser.getUid();
-
-        if (targetedUserId == null || targetedUserId.isEmpty()) {
-            Log.e("Notification", "Targeted user ID is invalid");
-            return;
-        }
-
-        DatabaseReference userReference = FirebaseDatabase.getInstance().getReference("users").child(targetedUserId);
-
-        userReference.addListenerForSingleValueEvent(new ValueEventListener() {
-            @Override
-            public void onDataChange(@NonNull DataSnapshot dataSnapshot) {
-                User user = dataSnapshot.getValue(User.class);
-                if (currentUser == null) {
-                    Log.e("Notification", "Current user data is null");
-                    return;
-                }
-
-                String otherUsername = user.getName();
-                String personalizedBody;
-
-                switch (notificationType) {
-                    case "match":
-                        personalizedBody = String.format("You have found a new Connection with %s ", otherUsername);
-                        break;
-                    default:
-                        personalizedBody = body; // Use the default body if type doesn't match
-                        break;
-                }
-
-                DatabaseReference notificationRef = FirebaseDatabase.getInstance()
-                        .getReference("users")
-                        .child(currentUserId)
-                        .child("Notifications")
-                        .push(); // Generate a unique ID for the notification
-
-                // Create a Notification object and set properties
-                Notification notification = new Notification();
-                notification.setNotificationId(notificationRef.getKey());
-                notification.setTitle(title);
-                notification.setBody(personalizedBody);
-                notification.setNotificationType(notificationType);
-                notification.setTimestamp(System.currentTimeMillis());
-                notification.setSeen(false);
-                notification.setOtheruserid(currentUserId);
-                notification.setCurrentuserid(targetedUserId);
-
-                // Push the notification to Firebase
-                notificationRef.setValue(notification).addOnCompleteListener(task -> {
-                    if (task.isSuccessful()) {
-                        Log.d("Notification", "Notification recorded successfully");
-                    } else {
-                        Log.e("Notification", "Failed to record notification", task.getException());
-                    }
-                });
-            }
-
-            @Override
-            public void onCancelled(@NonNull DatabaseError databaseError) {
-                Log.e("Notification", "Failed to fetch current user details", databaseError.toException());
-            }
-        });
+        notifyDataSetChanged();
     }
 
-    private void checkForMatch(User user, String currentUserId) {
-        String otherUserId=user.getId();
-        DatabaseReference likesRef = FirebaseDatabase.getInstance().getReference()
-                .child("users")
-                .child(user.getId())
-                .child("likedList");
-
-        likesRef.child(currentUserId).addListenerForSingleValueEvent(new ValueEventListener() {
-            @Override
-            public void onDataChange(@NonNull DataSnapshot snapshot) {
-                if (snapshot.exists()) {
-                    sendUserActionNotification(otherUserId, "match");
-                    addNotification(otherUserId, "match", "new Connection!", "You have found a match");
-                    matchNotification(otherUserId, "match", "new Connection!", "You have found a match");
-                    LayoutInflater inflater = LayoutInflater.from(context);
-                    View dialogView = inflater.inflate(R.layout.dialog_custom_match, null);
-                    RoundedImageView currentUserImage = dialogView.findViewById(R.id.currentuserimage);
-                    RoundedImageView otherUserImage = dialogView.findViewById(R.id.otheruserimage);
-                    Button Button = dialogView.findViewById(R.id.startchat);
-                    TextView keepsearching = dialogView.findViewById(R.id.keepsearching);
-                    TextView textView = dialogView.findViewById(R.id.textView);
-
-                    DatabaseReference currentUserRef = FirebaseDatabase.getInstance().getReference()
-                            .child("users")
-                            .child(currentUserId)
-                            .child("imageurl");
-
-                    currentUserRef.addListenerForSingleValueEvent(new ValueEventListener() {
-                        @Override
-                        public void onDataChange(@NonNull DataSnapshot snapshot) {
-                            if (snapshot.exists()) {
-                                String currentUserImageUrl = snapshot.getValue(String.class);
-                                if (currentUserImageUrl != null) {
-                                    // Load the current user image using Glide
-                                    Glide.with(context)
-                                            .load(currentUserImageUrl)
-                                            .into(currentUserImage);
-                                }
-                            }
-                        }
-                        @Override
-                        public void onCancelled(@NonNull DatabaseError error) {
-                            // Handle potential errors
-                            Log.e("ImageLoad", "Database error: " + error.getMessage());
-                        }
-                    });
-                    DatabaseReference otherUserRef = FirebaseDatabase.getInstance().getReference()
-                            .child("users")
-                            .child(user.getId())
-                            .child("imageurl");
-
-                    otherUserRef.addListenerForSingleValueEvent(new ValueEventListener() {
-                        @Override
-                        public void onDataChange(@NonNull DataSnapshot snapshot) {
-                            if (snapshot.exists()) {
-                                String otherUserImageUrl = snapshot.getValue(String.class);
-                                if (otherUserImageUrl != null) {
-                                    // Load the other user image using Glide
-                                    Glide.with(context)
-                                            .load(otherUserImageUrl)
-                                            .into(otherUserImage);
-                                }
-                            }
-                        }
-
-                        @Override
-                        public void onCancelled(@NonNull DatabaseError error) {
-                            // Handle potential errors
-                            Log.e("ImageLoad", "Database error: " + error.getMessage());
-                        }
-                    });
-                    if (context instanceof Activity && !((Activity) context).isFinishing()) {
-                        AlertDialog.Builder builder = new AlertDialog.Builder(context);
-                        builder.setView(dialogView);
-                        AlertDialog dialog = builder.create();
-                        if (dialog.getWindow() != null) {
-                            dialog.getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
-                        }
-                        dialog.show();
-
-                        keepsearching.setOnClickListener(new View.OnClickListener() {
-                            @Override
-                            public void onClick(View v) {
-                                dialog.dismiss();
-                            }
-                        });
-                        Button.setOnClickListener(new View.OnClickListener() {
-                            @Override
-                            public void onClick(View v) {
-                                Intent intent = new Intent(context, messagingActivity.class);
-                                intent.putExtra("userid", user.getId());
-                                context.startActivity(intent);
-                                dialog.dismiss();
-                            }
-                        });
-                    } else {
-                        Log.e("UserAdapter", "Activity is finishing or context is not valid, cannot show dialog.");
-                    }
-
-                    saveMatchesToFirebase(user.getId());
-
-                }
-            }
-
-            @Override
-            public void onCancelled(@NonNull DatabaseError error) {
-                // Handle potential errors
-                Log.e("MatchCheck", "Database error: " + error.getMessage());
-            }
-        });
+    private void addToDislikedList(String userId) {
+        String currentUserId = FirebaseAuth.getInstance().getCurrentUser().getUid();
+        FirebaseDatabase.getInstance().getReference().child("users")
+                .child(currentUserId)
+                .child("dislikedList")
+                .child(userId).setValue(true);
     }
+
     private void addToLikedList(String userId) {
         String currentUserId = FirebaseAuth.getInstance().getCurrentUser().getUid();
         FirebaseDatabase.getInstance().getReference().child("users")
@@ -654,23 +406,6 @@ public class UserAdapter extends RecyclerView.Adapter<UserAdapter.UserViewHolder
                 .child("likesList")
                 .child(currentUserId).removeValue();
     }
-    private void saveMatchesToFirebase(String user) {
-        String userId = user;
-        String currentUserId = FirebaseAuth.getInstance().getCurrentUser().getUid();
-
-        DatabaseReference currentUserRef = FirebaseDatabase.getInstance().getReference()
-                .child("users")
-                .child(currentUserId)
-                .child("matches");
-        DatabaseReference userRef = FirebaseDatabase.getInstance().getReference()
-                .child("users")
-                .child(userId)
-                .child("matches");
-
-        currentUserRef.child(userId).setValue(true);
-        userRef.child(currentUserId).setValue(true);
-    }
-
     private void removeMatchFromFirebase(User user) {
         String userId = user.getId();
         String currentUserId = FirebaseAuth.getInstance().getCurrentUser().getUid();
@@ -688,29 +423,6 @@ public class UserAdapter extends RecyclerView.Adapter<UserAdapter.UserViewHolder
         userRef.child(currentUserId).removeValue();
     }
 
-    private void handleDislikeClick(User user) {
-        String userId = user.getId();
-
-        if (dislikedUsers.contains(userId)) {
-            dislikedUsers.remove(userId);
-            removeFromDislikedList(userId);
-        } else if (likedUsers.contains(userId)) {
-            Toast.makeText(context, "Undo like before disliking", Toast.LENGTH_SHORT).show();
-            return;
-        } else {
-            dislikedUsers.add(userId);
-            addToDislikedList(userId);
-        }
-        notifyDataSetChanged();
-    }
-
-    private void addToDislikedList(String userId) {
-        String currentUserId = FirebaseAuth.getInstance().getCurrentUser().getUid();
-        FirebaseDatabase.getInstance().getReference().child("users")
-                .child(currentUserId)
-                .child("dislikedList")
-                .child(userId).setValue(true);
-    }
 
     private void removeFromDislikedList(String userId) {
         String currentUserId = FirebaseAuth.getInstance().getCurrentUser().getUid();
@@ -722,72 +434,6 @@ public class UserAdapter extends RecyclerView.Adapter<UserAdapter.UserViewHolder
 
     private void handleDatabaseError(DatabaseError databaseError) {
         Toast.makeText(context, "Database error: " + databaseError.getMessage(), Toast.LENGTH_SHORT).show();
-    }
-    private void sendUserActionNotification(String targetedUserId, String actionType) {
-
-        String currentUserId = FirebaseAuth.getInstance().getCurrentUser().getUid();
-        if (currentUserId == null || targetedUserId == null) {
-            Log.e("Notification", "Either current user or targeted user is null");
-            return;
-        }
-        DatabaseReference currentUserRef = FirebaseDatabase.getInstance().getReference("users").child(currentUserId);
-        currentUserRef.addListenerForSingleValueEvent(new ValueEventListener() {
-            @Override
-            public void onDataChange(@NonNull DataSnapshot dataSnapshot) {
-                User currentUser = dataSnapshot.getValue(User.class);
-                if (currentUser == null) {
-                    Log.e("Notification", "Current user data is null");
-                    return;
-                }
-                String currentUserName = currentUser.getName();
-                String notificationBody = generateNotificationMessage(currentUserName, actionType);
-                DatabaseReference targetUserRef = FirebaseDatabase.getInstance().getReference("users").child(targetedUserId);
-                targetUserRef.addListenerForSingleValueEvent(new ValueEventListener() {
-                    @Override
-                    public void onDataChange(@NonNull DataSnapshot snapshot) {
-                        User targetUser = snapshot.getValue(User.class);
-                        if (targetUser == null) {
-                            Log.e("Notification", "Target user data is null");
-                            return;
-                        }
-                        Log.d("Target User", "Retrieved target user: " + targetUser.toString());
-                        String userToken = targetUser.getFcmToken();
-                        if (userToken != null) {
-                            Log.e("FCM Token", userToken);
-                            FcmNotificationSender fcmNotificationSender = new FcmNotificationSender(
-                                    userToken,
-                                    "Notification",
-                                    notificationBody,
-                                    context
-                            );
-                            fcmNotificationSender.sendNotification();
-                        } else {
-                            Log.e("Notification", "Target user FCM token is null");
-                        }
-                    }
-                    @Override
-                    public void onCancelled(@NonNull DatabaseError databaseError) {
-                        Log.e("Notification", "Failed to retrieve target user data", databaseError.toException());
-                    }
-                });
-            }
-            @Override
-            public void onCancelled(@NonNull DatabaseError databaseError) {
-                Log.e("Notification", "Failed to retrieve current user data", databaseError.toException());
-            }
-        });
-    }
-    private String generateNotificationMessage(String userName, String actionType) {
-        switch (actionType) {
-            case "like":
-                return userName + " has liked your profile";
-            case "visit":
-                return userName + " has visited your profile";
-            case "match":
-                return "You and " + userName + " have a new Connection!";
-            default:
-                return userName + " performed an action";
-        }
     }
 
 

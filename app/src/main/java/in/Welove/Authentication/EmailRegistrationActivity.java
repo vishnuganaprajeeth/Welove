@@ -3,6 +3,7 @@ package in.Welove.Authentication;
 import android.content.Intent;
 import android.os.Bundle;
 import android.text.TextUtils;
+import android.util.Patterns;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.TextView;
@@ -18,25 +19,32 @@ public class EmailRegistrationActivity extends BaseActivity {
     private EditText emailEditText, passwordEditText, confirmPasswordEditText;
     private Button nextButton;
     private TextView loginTextView;
+    private FirebaseAuth firebaseAuth;
 
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_email_registration);
 
+        // Initialize Firebase Auth
+        firebaseAuth = FirebaseAuth.getInstance();
+
+        // Bind views
         emailEditText = findViewById(R.id.email);
         passwordEditText = findViewById(R.id.password);
         confirmPasswordEditText = findViewById(R.id.confirmpassword);
         nextButton = findViewById(R.id.next_button);
         loginTextView = findViewById(R.id.txt_Login);
 
+        // Set click listeners
         nextButton.setOnClickListener(v -> validateInputAndProceed());
+        loginTextView.setOnClickListener(v -> navigateToLogin());
+    }
 
-        loginTextView.setOnClickListener(v -> {
-            Intent intent = new Intent(EmailRegistrationActivity.this, LoginActivity1.class);
-            startActivity(intent);
-            finish();
-        });
+    private void navigateToLogin() {
+        Intent intent = new Intent(EmailRegistrationActivity.this, LoginActivity1.class);
+        startActivity(intent);
+        finish();
     }
 
     private void validateInputAndProceed() {
@@ -44,41 +52,45 @@ public class EmailRegistrationActivity extends BaseActivity {
         String password = passwordEditText.getText().toString().trim();
         String confirmPassword = confirmPasswordEditText.getText().toString().trim();
 
+        if (!isValidInput(email, password, confirmPassword)) return;
+
+        checkIfEmailExists(email, password);
+    }
+
+    private boolean isValidInput(String email, String password, String confirmPassword) {
         if (TextUtils.isEmpty(email)) {
             emailEditText.setError("Email is required");
-            return;
+            return false;
         }
-        if (!android.util.Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
+        if (!Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
             emailEditText.setError("Enter a valid email address");
-            return;
+            return false;
         }
         if (TextUtils.isEmpty(password)) {
             passwordEditText.setError("Password is required");
-            return;
+            return false;
         }
         if (password.length() < 8) {
-            passwordEditText.setError("Password must be at least 6 characters");
-            return;
+            passwordEditText.setError("Password must be at least 8 characters");
+            return false;
         }
         if (TextUtils.isEmpty(confirmPassword)) {
             confirmPasswordEditText.setError("Confirm password is required");
-            return;
+            return false;
         }
         if (!password.equals(confirmPassword)) {
             confirmPasswordEditText.setError("Passwords do not match");
-            return;
+            return false;
         }
+        return true;
+    }
 
-        FirebaseAuth auth = FirebaseAuth.getInstance();
-        auth.fetchSignInMethodsForEmail(email).addOnCompleteListener(task -> {
+    private void checkIfEmailExists(String email, String password) {
+        firebaseAuth.fetchSignInMethodsForEmail(email).addOnCompleteListener(task -> {
             if (task.isSuccessful()) {
                 boolean isNewUser = task.getResult().getSignInMethods().isEmpty();
                 if (isNewUser) {
-                    Intent dobIntent = new Intent(EmailRegistrationActivity.this, DOBActivity.class);
-                    dobIntent.putExtra("email", email);
-                    dobIntent.putExtra("password", password);
-                    startActivity(dobIntent);
-
+                    navigateToDOBActivity(email, password);
                 } else {
                     showEmailAlreadyRegisteredDialog();
                 }
@@ -86,6 +98,13 @@ public class EmailRegistrationActivity extends BaseActivity {
                 Toast.makeText(EmailRegistrationActivity.this, "Failed to check email. Please try again.", Toast.LENGTH_SHORT).show();
             }
         });
+    }
+
+    private void navigateToDOBActivity(String email, String password) {
+        Intent dobIntent = new Intent(EmailRegistrationActivity.this, DOBActivity.class);
+        dobIntent.putExtra("email", email);
+        dobIntent.putExtra("password", password);
+        startActivity(dobIntent);
     }
 
     private void showEmailAlreadyRegisteredDialog() {
@@ -97,5 +116,4 @@ public class EmailRegistrationActivity extends BaseActivity {
                 true
         );
     }
-
 }

@@ -5,15 +5,10 @@ import android.os.Bundle;
 import android.view.View;
 import android.widget.Button;
 
-import androidx.activity.EdgeToEdge;
-import androidx.appcompat.app.AppCompatActivity;
-import androidx.core.graphics.Insets;
-import androidx.core.view.ViewCompat;
-import androidx.core.view.WindowInsetsCompat;
-
+import in.Welove.BaseActivity;
 import in.Welove.R;
 
-public class LoginOrRegister extends AppCompatActivity {
+public class LoginOrRegister extends BaseActivity {
 
     private Button Register,Login;
 

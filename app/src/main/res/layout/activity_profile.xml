@@ -131,6 +131,7 @@
 						android:gravity="center_vertical"
 						android:paddingStart="15dp"
 						android:text="Name"
+						android:fontFamily="@font/poppins_black"
 						android:textColor="@color/white"
 						android:textSize="20sp" />
 
@@ -144,12 +145,12 @@
 						android:layout_marginTop="10dp"
 						android:layout_toEndOf="@+id/name"
 						android:background="@drawable/age_border"
-						android:fontFamily="serif-monospace"
 						android:gravity="center|center_horizontal"
 						android:padding="02dp"
 						android:shadowColor="@color/black"
 						android:shadowDx="1"
 						android:shadowDy="1"
+						android:fontFamily="@font/roboto"
 						android:shadowRadius="1"
 						android:text="age"
 						android:textColor="@color/white"
@@ -357,6 +358,7 @@
 						android:gravity="center_vertical"
 						android:paddingStart="15dp"
 						android:text="area"
+						android:fontFamily="@font/roboto"
 						android:textColor="@color/black"
 						android:textSize="20sp" />
 
@@ -370,6 +372,7 @@
 						android:gravity="center_vertical"
 						android:paddingStart="15dp"
 						android:text="state"
+						android:fontFamily="@font/roboto"
 						android:textColor="@color/black"
 						android:textSize="20sp" />
 				</LinearLayout>
@@ -416,6 +419,7 @@
 						android:gravity="center_vertical"
 						android:paddingStart="15dp"
 						android:text="dob"
+						android:fontFamily="@font/roboto"
 						android:textColor="@color/black"
 						android:textSize="20sp" />
 				</LinearLayout>
@@ -461,6 +465,7 @@
 						android:gravity="center_vertical"
 						android:paddingStart="15dp"
 						android:text="gender"
+						android:fontFamily="@font/roboto"
 						android:textColor="@color/black"
 						android:textSize="20sp" />
 				</LinearLayout>
@@ -509,6 +514,7 @@
 						android:gravity="center_vertical"
 						android:paddingStart="15dp"
 						android:text="maritalstatus"
+						android:fontFamily="@font/roboto"
 						android:textColor="@color/black"
 						android:textSize="20sp" />
 				</LinearLayout>
@@ -554,6 +560,7 @@
 						android:gravity="center_vertical"
 						android:paddingStart="15dp"
 						android:text="education"
+						android:fontFamily="@font/roboto"
 						android:textColor="@color/black"
 						android:textSize="20sp" />
 				</LinearLayout>
@@ -600,6 +607,7 @@
 						android:gravity="center_vertical"
 						android:paddingStart="15dp"
 						android:text="job"
+						android:fontFamily="@font/roboto"
 						android:textColor="@color/black"
 						android:textSize="20sp" />
 				</LinearLayout>
@@ -646,6 +654,7 @@
 						android:gravity="center_vertical"
 						android:paddingStart="15dp"
 						android:text="Mother tongue"
+						android:fontFamily="@font/roboto"
 						android:textColor="@color/black"
 						android:textSize="20sp" />
 				</LinearLayout>
@@ -695,6 +704,7 @@
 						android:gravity="center_vertical"
 						android:paddingStart="15dp"
 						android:text="prefered Gender"
+						android:fontFamily="@font/roboto"
 						android:textColor="@color/black"
 						android:textSize="20sp" />
 				</LinearLayout>
@@ -744,6 +754,7 @@
 						android:gravity="center_vertical"
 						android:paddingStart="15dp"
 						android:text="description"
+						android:fontFamily="@font/roboto"
 						android:textColor="@color/black"
 						android:textSize="20sp" />
 				</LinearLayout>

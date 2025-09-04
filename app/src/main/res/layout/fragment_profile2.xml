@@ -27,6 +27,7 @@
 			android:scrollHorizontally="true"
 			android:singleLine="true"
 			android:text=""
+			android:fontFamily="@font/roboto"
 			android:visibility="visible"
 			android:textColor="@android:color/black"
 			android:textSize="18sp"
@@ -67,6 +68,7 @@
 			android:text="Username"
 			android:textSize="24sp"
 			android:padding="02dp"
+			android:fontFamily="@font/poppins_black"
 			android:textColor="@color/black"
 			android:textStyle="bold" />
 
@@ -101,6 +103,7 @@
 				android:layout_width="match_parent"
 				android:layout_height="wrap_content"
 				android:textStyle="bold"
+				android:fontFamily="@font/poppins_black"
 				android:backgroundTint="@color/borderColor"
 				android:drawableRight="@drawable/premium"
 				android:text="getpremium"/>
@@ -124,6 +127,7 @@
 				android:backgroundTint="@color/gnt_red"
 				android:textColor="@color/white"
 				android:textStyle="bold"
+				android:fontFamily="@font/poppins_black"
 				android:background="@drawable/allbackgroundbuttons"
 				android:text="Hot profiles" />
 		</androidx.cardview.widget.CardView>
@@ -135,7 +139,9 @@
 			android:layout_gravity="center_horizontal"
 			android:background="@drawable/allbackgroundbuttons"
 			android:text="Wallet"
+			android:fontFamily="@font/poppins_black"
 			android:textColor="#FFFFFF"
+			android:visibility="gone"
 		android:backgroundTint="#7EE482"
 
 		android:textStyle="bold"/>
@@ -170,6 +176,7 @@
 						android:layout_height="wrap_content"
 						android:layout_gravity="center"
 						android:text="0"
+						android:fontFamily="@font/roboto"
 						android:textColor="@color/black"
 						android:textSize="15sp" />
 
@@ -178,6 +185,7 @@
 						android:layout_height="wrap_content"
 						android:layout_gravity="center"
 						android:text="Connection"
+						android:fontFamily="@font/roboto"
 						android:textColor="@color/black"
 						android:textSize="14sp" />
 
@@ -208,6 +216,7 @@
 						android:layout_height="wrap_content"
 						android:layout_gravity="center"
 						android:text="0"
+						android:fontFamily="@font/roboto"
 						android:textColor="@color/black"
 						android:textSize="15sp" />
 
@@ -215,6 +224,7 @@
 						android:layout_width="wrap_content"
 						android:layout_height="wrap_content"
 						android:text="Likes"
+						android:fontFamily="@font/roboto"
 						android:textColor="@color/black"
 						android:textSize="14sp" />
 				</LinearLayout>
@@ -242,6 +252,7 @@
 						android:layout_height="wrap_content"
 						android:layout_gravity="center"
 						android:text="0"
+						android:fontFamily="@font/roboto"
 						android:textColor="@color/black"
 						android:textSize="15sp" />
 
@@ -249,6 +260,7 @@
 						android:layout_width="wrap_content"
 						android:layout_height="wrap_content"
 						android:text="Visits"
+						android:fontFamily="@font/roboto"
 						android:textColor="@color/black"
 						android:textSize="14sp" />
 				</LinearLayout>
@@ -277,6 +289,7 @@
 						android:layout_height="wrap_content"
 						android:layout_gravity="center"
 						android:text="0"
+						android:fontFamily="@font/roboto"
 						android:textColor="@color/black"
 						android:textSize="15sp" />
 
@@ -284,6 +297,7 @@
 						android:layout_width="wrap_content"
 						android:layout_height="wrap_content"
 						android:text="Passes"
+						android:fontFamily="@font/roboto"
 						android:textColor="@color/black"
 						android:textSize="14sp" />
 				</LinearLayout>
@@ -311,6 +325,7 @@
 						android:layout_height="wrap_content"
 						android:layout_gravity="center"
 						android:text="0"
+						android:fontFamily="@font/roboto"
 						android:textColor="@color/black"
 						android:textSize="15sp" />
 
@@ -318,6 +333,7 @@
 						android:layout_width="wrap_content"
 						android:layout_height="wrap_content"
 						android:text="Liked"
+						android:fontFamily="@font/roboto"
 						android:textColor="@color/black"
 						android:textSize="14sp" />
 				</LinearLayout>
@@ -355,6 +371,7 @@
 					android:layout_weight="1"
 					android:gravity="start|center_vertical"
 					android:text="Edit Images"
+					android:fontFamily="@font/roboto"
 					android:textSize="20sp"
 					android:textColor="@color/black" />
 
@@ -394,6 +411,7 @@
 					android:layout_weight="1"
 					android:gravity="start|center_vertical"
 					android:text="Edit Profile"
+					android:fontFamily="@font/roboto"
 					android:textSize="20sp"
 					android:textColor="@color/black" />
 
@@ -434,6 +452,7 @@
 					android:layout_weight="1"
 					android:gravity="start|center_vertical"
 					android:text="Preference"
+					android:fontFamily="@font/roboto"
 					android:textSize="20sp"
 					android:textColor="@color/black" />
 
@@ -473,6 +492,7 @@
 					android:layout_weight="1"
 					android:gravity="start|center_vertical"
 					android:text="Help Center"
+					android:fontFamily="@font/roboto"
 					android:textSize="20sp"
 					android:textColor="@color/black" />
 
@@ -507,6 +527,8 @@
 				android:layout_height="50dp"
 				android:background="@drawable/allbackgroundbuttons"
 				android:text="Logout"
+				android:fontFamily="@font/poppins_black"
+
 				android:gravity="center"
 				android:textColor="@color/black"
 				android:textSize="20sp"

@@ -20,9 +20,10 @@ import com.google.firebase.database.FirebaseDatabase;
 import com.google.firebase.database.ValueEventListener;
 import java.util.ArrayList;
 import java.util.List;
+
+import in.Welove.Adapter.UsersAdapter;
 import in.Welove.Model.User;
 import in.Welove.R;
-import in.demo.myapplication.Adapter.UsersAdapter;
 
 
 public class UsersFragment extends BaseFragment {

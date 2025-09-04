@@ -36,6 +36,7 @@
 				android:layout_height="0dp"
 				android:layout_weight="1"
 				android:text="Transaction Type"
+				android:fontFamily="@font/poppins_black"
 				android:textColor="#000000"
 				android:textSize="16sp"
 				android:textStyle="bold" />
@@ -48,6 +49,7 @@
 				android:layout_weight="1"
 				android:maxLines="1"
 				android:text="Description"
+				android:fontFamily="@font/roboto"
 				android:textColor="#000000"
 				android:textSize="14sp" />
 		</LinearLayout>
@@ -74,6 +76,7 @@
 				android:layout_height="0dp"
 				android:layout_weight="1"
 				android:text="Amount"
+				android:fontFamily="@font/roboto"
 				android:layout_gravity="end"
 				android:layout_marginEnd="15dp"
 				android:textColor="#000000"
@@ -87,6 +90,7 @@
 				android:layout_gravity="end"
 				android:layout_marginEnd="05dp"
 				android:text="Timestamp"
+				android:fontFamily="@font/roboto"
 				android:textSize="12sp"
 				android:textColor="#888888" />
 		</LinearLayout>

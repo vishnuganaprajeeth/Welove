@@ -45,6 +45,7 @@ import in.Welove.Profile.VisitsActivity;
 import in.Welove.Profile.WalletActivity;
 import in.Welove.R;
 import in.Welove.SubscriptionActivity;
+import in.Welove.Welove;
 
 public class ProfileFragment extends BaseFragment {
 
@@ -154,12 +155,14 @@ public class ProfileFragment extends BaseFragment {
                         name.setText(user.getName());
                         Picasso.get().load(user.getImageurl()).into(profileImage);
                         String endDate = user.getPremiumEndDate();
-
+                        String hotendDate = user.getHotEndDate();
                         Boolean premium = user.getP();
                         Boolean premiump = user.getPp();
+                        Boolean Hot = user.getHot();
 
                         if (premium == null) premium = false;
                         if (premiump == null) premiump = false;
+                        if (Hot == null) Hot = false;
                         if (endDate.isEmpty() && !premium && !premiump) {
                             marqueeTextView.setText("Get Premium and Enjoy the benefits and stay Connect With your loved ones");
                             marqueeTextView.setSelected(true);
@@ -174,6 +177,12 @@ public class ProfileFragment extends BaseFragment {
                                 marqueeTextView.setSelected(true);
                                 membership.setVisibility(View.VISIBLE);
                                 membership.setImageResource(R.drawable.vip);
+                            }
+                            else if (Hot) {
+                                marqueeTextView.setText("Welcome Back Hot user, enjoy the benefits of Hot membership. Your premiumPlus membership will end on " + hotendDate);
+                                marqueeTextView.setSelected(true);
+                                membership.setVisibility(View.VISIBLE);
+                                membership.setImageResource(R.drawable.hot);
                             }
                         }
                         Map<String, Boolean> likesMap = user.getLikesList();
@@ -297,6 +306,7 @@ public class ProfileFragment extends BaseFragment {
     }
     private void logoutUser() {
         FirebaseAuth.getInstance().signOut();
+        Welove.clearCacheOnLogout();
         Toast.makeText(getActivity(), "See you soon!", Toast.LENGTH_SHORT).show();
         Intent intent = new Intent(getActivity(), LoginActivity1.class);
         intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TASK | Intent.FLAG_ACTIVITY_NEW_TASK);

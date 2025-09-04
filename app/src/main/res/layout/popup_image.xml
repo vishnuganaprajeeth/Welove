@@ -1,27 +1,27 @@
 <?xml version="1.0" encoding="utf-8"?>
-<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
 	xmlns:app="http://schemas.android.com/apk/res-auto"
 	android:id="@+id/rootLayout"
 	android:layout_width="match_parent"
-	android:layout_height="match_parent">
+	android:layout_height="match_parent"
+	android:gravity="center">
 
 	<androidx.cardview.widget.CardView
-		android:layout_width="match_parent"
-		android:layout_height="match_parent"
-		android:layout_gravity="center"
+		android:layout_width="wrap_content"
+		android:layout_height="wrap_content"
 		android:layout_margin="08dp"
-		android:padding="02dp"
 		android:background="@color/white"
+		android:padding="02dp"
 		app:cardCornerRadius="20dp"
 		app:cardElevation="4dp">
-	<com.makeramen.roundedimageview.RoundedImageView
-		android:id="@+id/popupImageView"
-		android:layout_width="match_parent"
-		android:layout_height="match_parent"
-		android:adjustViewBounds="false"
-		android:layout_margin="2dp"
-		android:scaleType="centerCrop"
-		app:riv_corner_radius="20sp"
-		android:src="@drawable/defaultimage" />
+
+		<com.makeramen.roundedimageview.RoundedImageView
+			android:id="@+id/popupImageView"
+			android:layout_width="wrap_content"
+			android:layout_height="wrap_content"
+			android:layout_margin="2dp"
+			android:adjustViewBounds="true"
+			android:src="@drawable/defaultimage"
+			app:riv_corner_radius="20sp" />
 	</androidx.cardview.widget.CardView>
-</RelativeLayout>
+</LinearLayout>

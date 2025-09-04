@@ -23,6 +23,7 @@
 			android:id="@+id/noUsersTextView"
 			android:layout_width="match_parent"
 			android:layout_height="match_parent"
+			android:fontFamily="@font/roboto"
 			android:text="No users found based on current preferences.please try again after some time."
 			android:gravity="center"
 			android:textSize="18sp"

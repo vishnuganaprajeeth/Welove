@@ -25,6 +25,7 @@
 			android:theme="@style/ThemeOverlay.AppCompat.Dark.ActionBar"
 			app:navigationIcon="@drawable/ic_back"
 			app:title="Refund &amp; Cancelation Policy"
+			android:fontFamily="@font/poppins_black"
 			app:titleTextColor="@color/black"
 			app:popupTheme="@style/ThemeOverlay.AppCompat.Light"
 			app:titleTextAppearance="@style/ToolbarTitleStyle" />
@@ -49,6 +50,7 @@
 				android:layout_height="wrap_content"
 				android:text="Refund and Cancellation Policy"
 				android:textColor="@color/black"
+				android:fontFamily="@font/poppins_black"
 				android:textStyle="bold"
 				android:textSize="22sp"
 				android:paddingBottom="8dp"/>
@@ -59,6 +61,7 @@
 				android:layout_height="wrap_content"
 				android:text="WeLove(powered by IB MIthra.co.in) Dating Refund and Cancellation Policy\n\nLast Updated: October 25, 2024"
 				android:textColor="@color/black"
+				android:fontFamily="@font/roboto"
 				android:textSize="16sp"
 				android:paddingBottom="16dp"/>
 
@@ -69,6 +72,7 @@
 				android:text="At WeLove, we strive to provide our users with the best experience possible. However, we understand that circumstances can change. This Refund and Cancellation Policy outlines the conditions under which users can request cancellations and refunds for subscriptions and in-app purchases."
 				android:textColor="@color/black"
 				android:textSize="16sp"
+				android:fontFamily="@font/roboto"
 				android:paddingBottom="16dp"/>
 
 			<!-- 1. Cancellation Policy -->
@@ -76,6 +80,7 @@
 				android:layout_width="wrap_content"
 				android:layout_height="wrap_content"
 				android:text="1. Cancellation Policy"
+				android:fontFamily="@font/poppins_black"
 				android:textColor="@color/black"
 				android:textStyle="bold"
 				android:textSize="18sp"
@@ -85,6 +90,7 @@
 				android:layout_height="wrap_content"
 				android:text="Subscription Cancellations:\n\nUsers can cancel their subscription at any time through their account settings. Cancellations will take effect at the end of the current billing cycle, and you will not be charged for subsequent cycles.\n\nIf you cancel during a free trial period, your access will continue until the trial ends.\n\nIn-App Purchases:\n\nCancellations of in-app purchases are only accepted if the request is made immediately after the purchase and before any service or feature is accessed."
 				android:textColor="@color/black"
+				android:fontFamily="@font/roboto"
 				android:textSize="16sp"
 				android:paddingBottom="16dp"/>
 
@@ -95,6 +101,7 @@
 				android:text="2. Refund Policy"
 				android:textColor="@color/black"
 				android:textStyle="bold"
+				android:fontFamily="@font/poppins_black"
 				android:textSize="18sp"
 				android:paddingBottom="8dp"/>
 			<TextView
@@ -102,6 +109,7 @@
 				android:layout_height="wrap_content"
 				android:text="No Refunds on Subscriptions:\n\nAll subscription fees are non-refundable. If you choose to cancel your subscription, you will retain access to the service until the end of the current billing cycle.\n\nIn-App Purchases:\n\nRefund requests for in-app purchases must be made within 14 days of the purchase date. Refunds may be granted if the product or service was not as described or if there was a technical issue preventing access.\n\nDamaged or Defective Services:\n\nIf you experience any issues with the service, please contact our customer support within 7 days of the incident. Our team will assess your request and determine if a refund or credit is appropriate."
 				android:textColor="@color/black"
+				android:fontFamily="@font/roboto"
 				android:textSize="16sp"
 				android:paddingBottom="16dp"/>
 
@@ -110,6 +118,7 @@
 				android:layout_width="wrap_content"
 				android:layout_height="wrap_content"
 				android:text="3. Process for Requests"
+				android:fontFamily="@font/poppins_black"
 				android:textColor="@color/black"
 				android:textStyle="bold"
 				android:textSize="18sp"
@@ -119,6 +128,7 @@
 				android:layout_height="wrap_content"
 				android:text="To request a cancellation or refund, please follow these steps:\n\nContact our customer support team at vishnugana.prajeeth@gmail.com with your request. Provide your account details, order number (if applicable), and a brief explanation of your request. Our team will respond within 3-5 business days to process your request."
 				android:textColor="@color/black"
+				android:fontFamily="@font/roboto"
 				android:textSize="16sp"
 				android:paddingBottom="16dp"/>
 
@@ -126,8 +136,9 @@
 			<TextView
 				android:layout_width="wrap_content"
 				android:layout_height="wrap_content"
-				android:text="7. Contact Us"
+				android:text="4. Contact Us"
 				android:textColor="@color/black"
+				android:fontFamily="@font/roboto_black"
 				android:textStyle="bold"
 				android:textSize="18sp"
 				android:paddingBottom="8dp"/>
@@ -136,6 +147,7 @@
 				android:layout_width="wrap_content"
 				android:layout_height="wrap_content"
 				android:paddingBottom="16dp"
+				android:fontFamily="@font/roboto"
 				android:text="Email: vishnugana.prajeeth@gmail.com\n\nRegistered Address:\n Vizianagaram District, SC Colony, BOBBILI, Andhra Pradesh, PIN: 535578\n\nOperational Address:\nVizianagaram District, SC Colony, BOBBILI, Andhra Pradesh, PIN: 535578"
 				android:textColor="@color/black"
 				android:textSize="16sp" />

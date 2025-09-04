@@ -1,0 +1,19 @@
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+	android:layout_width="wrap_content"
+	android:layout_height="wrap_content">
+
+	<!-- Pin shape background -->
+	<ImageView
+		android:id="@+id/pin_background"
+		android:layout_width="70dp"
+		android:layout_height="90dp"
+		android:src="@drawable/locations" />
+	<ImageView
+		android:id="@+id/profile_image"
+		android:layout_width="50dp"
+		android:layout_height="50dp"
+		android:layout_gravity="top|center_horizontal"
+		android:layout_marginTop="13dp"
+		android:scaleType="centerCrop"
+		android:background="@drawable/circle_background" />
+</FrameLayout>

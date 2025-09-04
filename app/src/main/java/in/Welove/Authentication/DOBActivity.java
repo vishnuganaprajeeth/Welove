@@ -40,9 +40,6 @@ import com.google.firebase.database.FirebaseDatabase;
 import com.google.firebase.storage.FirebaseStorage;
 import com.google.firebase.storage.StorageReference;
 import com.google.firebase.storage.UploadTask;
-import com.theartofdev.edmodo.cropper.CropImage;
-
-
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.util.Calendar;
@@ -63,37 +60,37 @@ public class DOBActivity extends BaseActivity {
     private static final String TAG = "DobActivity";
     private static final int PICK_IMAGE_REQUEST = 1;
     private static final int REQUEST_IMAGE_CAPTURE = 2;
+    private Uri mediaUri;
+    private ImageView imageview; // Initialize this to your ImageView in layout
+    private FirebaseAuth auth;
+    private StorageReference storageReference;
     private static final int LOCATION_PERMISSION_REQUEST_CODE = 1001;
     private EditText dobEditText,nameEditText,descriptionEditText;
-    private Button saveButton,allowLocationButton;
+    private Button saveButton;
     private FusedLocationProviderClient fusedLocationClient;
     private String selectedDOB;
     private int userAge;
     TextView age;
-    ImageView plus,imageview;
-    FirebaseAuth auth;
     CardView cardView,cardView2;
     Spinner gender_type,education_level,jobtype,motherToungue,maritgal_status,prefGender_type;
     FirebaseDatabase database;
-    private Uri mediaUri;
     private FirebaseStorage storage;
-    private StorageReference storageReference;
     private String area,state;
     private double longitude,latitude;
     private AlertDialog loadingDialog;
     private Handler handler = new Handler();
     private Runnable timeoutRunnable;
     String userId;
+    private CustomDialog customDialog;
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_dobactivity);
 
-        FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
-        if (user != null) {
-             userId = user.getUid();
+        if (checkLocationPermission()) {
+            getCurrentLocation();
         } else {
-            Toast.makeText(this, "User not logged in", Toast.LENGTH_SHORT).show();
+            showPermissionExplanationDialog();
         }
 
         fusedLocationClient = LocationServices.getFusedLocationProviderClient(this);
@@ -102,9 +99,7 @@ public class DOBActivity extends BaseActivity {
         cardView = findViewById(R.id.cardView);
         cardView2 = findViewById(R.id.cardView2);
 
-        plus = findViewById(R.id.plus);
         imageview = findViewById(R.id.imageview);
-        allowLocationButton = findViewById(R.id.location);
         descriptionEditText = findViewById(R.id.description);
         age = findViewById(R.id.age);
         nameEditText = findViewById(R.id.name);
@@ -121,18 +116,7 @@ public class DOBActivity extends BaseActivity {
         database = FirebaseDatabase.getInstance();
 
         cardView.setOnClickListener(v -> showMediaPickerDialog());
-        plus.setOnClickListener(v -> showMediaPickerDialog());
 
-        allowLocationButton.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                if (checkLocationPermission()) {
-                    getCurrentLocation();
-                } else {
-                    requestLocationPermission();
-                }
-            }
-        });
 
         cardView2.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -205,7 +189,6 @@ public class DOBActivity extends BaseActivity {
                     // Create user profile data
                     double walletBalance = 0.0;
                     Map<String, Object> userProfile = new HashMap<>();
-                    //userProfile.put("id", user.getUid());
                     userProfile.put("email", email);
                     userProfile.put("password", password);
                     userProfile.put("name", name);
@@ -223,14 +206,15 @@ public class DOBActivity extends BaseActivity {
                     userProfile.put("state", state);
                     userProfile.put("longitude", longitude);
                     userProfile.put("latitude", latitude);
-                    userProfile.put("p", false);
-                    userProfile.put("pp", false);
                     userProfile.put("hotStartDate", "");
-                    userProfile.put("hotEndDate", "");
-                    userProfile.put("hotProfieOrNormalProfile", false);
-                    userProfile.put("hot", false);
                     userProfile.put("premiumStartDate", "");
                     userProfile.put("premiumEndDate", "");
+                    userProfile.put("hotEndDate", "");
+                    userProfile.put("hotProfile", false);
+                    userProfile.put("p", false);
+                    userProfile.put("pp", false);
+                    userProfile.put("hotProfieOrNormalProfile", false);
+                    userProfile.put("hot", false);
                     userProfile.put("hideProfile", false);
                     userProfile.put("hideAge", false);
                     userProfile.put("hideLocation", false);
@@ -240,13 +224,14 @@ public class DOBActivity extends BaseActivity {
                     userProfile.put("walletBalance", walletBalance);
 
                     FirebaseAuth auth = FirebaseAuth.getInstance();
-
                     auth.createUserWithEmailAndPassword(email, password)
                             .addOnCompleteListener(task -> {
                                 if (task.isSuccessful()) {
                                     FirebaseUser user = auth.getCurrentUser();
                                     if (user != null) {
-                                        DatabaseReference reference = FirebaseDatabase.getInstance().getReference().child("users").child(user.getUid());
+                                        userProfile.put("id", user.getUid());
+                                        DatabaseReference reference = FirebaseDatabase.getInstance()
+                                                .getReference().child("users").child(user.getUid());
                                         reference.updateChildren(userProfile)
                                                 .addOnSuccessListener(aVoid -> {
                                                     user.sendEmailVerification()
@@ -272,7 +257,6 @@ public class DOBActivity extends BaseActivity {
                 }
             }
         });
-
     }
     private void showSuccessDialog() {
         CustomDialog customDialog = new CustomDialog(DOBActivity.this);
@@ -286,7 +270,7 @@ public class DOBActivity extends BaseActivity {
                     startActivity(homeIntent);
                     finish();
                 },
-                true // Hide the cancel button
+                true
         );
     }
 
@@ -342,18 +326,13 @@ public class DOBActivity extends BaseActivity {
             Toast.makeText(this, "Please select your Date of Birth", Toast.LENGTH_SHORT).show();
             return false;
         }
-        // Make sure userAge is valid
         if (userAge < 18) {
             Toast.makeText(this, "You must be at least 18 years old to create an account", Toast.LENGTH_SHORT).show();
             return false;
         }
-        return true; // All validations passed
+        return true;
     }
-    private void requestLocationPermission() {
-        ActivityCompat.requestPermissions(this, new String[]{
-                Manifest.permission.ACCESS_FINE_LOCATION,
-                Manifest.permission.ACCESS_COARSE_LOCATION}, LOCATION_PERMISSION_REQUEST_CODE);
-    }
+
 
     private void setupSpinner(Spinner spinner, int arrayResId) {
         String[] options = getResources().getStringArray(arrayResId);
@@ -364,64 +343,67 @@ public class DOBActivity extends BaseActivity {
     }
     private void getCurrentLocation() {
         showLoadingDialog();
-
         timeoutRunnable = new Runnable() {
             @Override
             public void run() {
                 hideLoadingDialog();
-                Toast.makeText(DOBActivity.this, "Location retrieval timed out. Please try again.", Toast.LENGTH_SHORT).show();
             }
         };
         handler.postDelayed(timeoutRunnable, 10000);
-
         FusedLocationProviderClient fusedLocationClient = LocationServices.getFusedLocationProviderClient(this);
-
         if (ActivityCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED &&
                 ActivityCompat.checkSelfPermission(this, Manifest.permission.ACCESS_COARSE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
             hideLoadingDialog();
             return;
         }
-
         fusedLocationClient.getLastLocation()
                 .addOnSuccessListener(this, location -> {
-                    hideLoadingDialog(); // Hide loading dialog
-                    handler.removeCallbacks(timeoutRunnable); // Remove timeout
-
+                    hideLoadingDialog();
+                    handler.removeCallbacks(timeoutRunnable);
                     if (location != null) {
-                        // Get latitude and longitude
                         latitude = location.getLatitude();
                         longitude = location.getLongitude();
-
                         Geocoder geocoder = new Geocoder(this, Locale.getDefault());
                         try {
                             List<Address> addresses = geocoder.getFromLocation(latitude, longitude, 1);
                             if (addresses.size() > 0) {
-                                area = addresses.get(0).getLocality(); // Get area
-                                state = addresses.get(0).getAdminArea(); // Get state
+                                area = addresses.get(0).getLocality();
+                                state = addresses.get(0).getAdminArea();
                             }
                         } catch (IOException e) {
                             e.printStackTrace();
                         }
-                        Toast.makeText(DOBActivity.this, "Location obtained", Toast.LENGTH_SHORT).show();
-                    } else {
-                        Toast.makeText(DOBActivity.this, "Unable to get location", Toast.LENGTH_SHORT).show();
                     }
                 })
                 .addOnFailureListener(e -> {
-                    hideLoadingDialog(); // Hide loading dialog on failure
-                    handler.removeCallbacks(timeoutRunnable); // Remove timeout
-                    Toast.makeText(DOBActivity.this, "Failed to get location: " + e.getMessage(), Toast.LENGTH_SHORT).show();
+                    hideLoadingDialog();
+                    handler.removeCallbacks(timeoutRunnable);
                 });
     }
-
     private boolean checkLocationPermission() {
         if (ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
-            // Permission is not granted
             ActivityCompat.requestPermissions(this, new String[]{Manifest.permission.ACCESS_FINE_LOCATION}, LOCATION_PERMISSION_REQUEST_CODE);
             return false;
         }
-        // Permission is already granted
         return true;
+    }
+    private void showPermissionExplanationDialog() {
+        customDialog = new CustomDialog(DOBActivity.this);
+        customDialog.show(
+                "Location Permission Required",
+                "To provide you with the best experience and show users near you, we need access to your location. Would you like to grant location access now?",
+                v -> {
+                    requestLocationPermission(); // Request permission if user accepts
+                    customDialog.dismiss();
+                },
+                false
+        );
+        customDialog.setNegativeButton("Cancel", v -> customDialog.dismiss()); // Cancel option
+    }
+    private void requestLocationPermission() {
+        ActivityCompat.requestPermissions(this, new String[]{
+                Manifest.permission.ACCESS_FINE_LOCATION,
+                Manifest.permission.ACCESS_COARSE_LOCATION}, LOCATION_PERMISSION_REQUEST_CODE);
     }
     private void showCustomMessageDialog(String message) {
         DialogFragment dialog = new CustomMessageDialog(message);
@@ -431,13 +413,10 @@ public class DOBActivity extends BaseActivity {
         Calendar today = Calendar.getInstance();
         Calendar dob = Calendar.getInstance();
         dob.set(year, month, day);
-
         int age = today.get(Calendar.YEAR) - dob.get(Calendar.YEAR);
-
         if (today.get(Calendar.DAY_OF_YEAR) < dob.get(Calendar.DAY_OF_YEAR)) {
             age--;
         }
-
         return age;
     }
     @Override
@@ -457,38 +436,24 @@ public class DOBActivity extends BaseActivity {
         View dialogView = inflater.inflate(R.layout.dialog_media_choice, null);
         builder.setView(dialogView);
         AlertDialog dialog = builder.create();
-
         if (dialog.getWindow() != null) {
             dialog.getWindow().setBackgroundDrawable(new ColorDrawable(android.graphics.Color.TRANSPARENT));
         }
-
-        AppCompatImageView buttonCamera = dialogView.findViewById(R.id.button_camera);
         AppCompatImageView buttonGallery = dialogView.findViewById(R.id.button_gallery);
-
-        buttonCamera.setOnClickListener(v -> {
-            Intent captureIntent = new Intent(MediaStore.ACTION_IMAGE_CAPTURE);
-            startActivityForResult(captureIntent, REQUEST_IMAGE_CAPTURE);
-            dialog.dismiss();
-        });
-
         buttonGallery.setOnClickListener(v -> {
             Intent pickImageIntent = new Intent(Intent.ACTION_PICK, MediaStore.Images.Media.EXTERNAL_CONTENT_URI);
             startActivityForResult(pickImageIntent, PICK_IMAGE_REQUEST);
             dialog.dismiss();
         });
-
         dialog.show();
     }
 
     @Override
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
-
         if (resultCode == RESULT_OK) {
             if (requestCode == PICK_IMAGE_REQUEST || requestCode == REQUEST_IMAGE_CAPTURE) {
                 handleImageSelectionOrCapture(requestCode, data);
-            } else if (requestCode == CropImage.CROP_IMAGE_ACTIVITY_REQUEST_CODE) {
-                handleCroppedImageResult(data);
             } else {
                 Toast.makeText(this, "Unknown request code: " + requestCode, Toast.LENGTH_SHORT).show();
             }
@@ -506,26 +471,18 @@ public class DOBActivity extends BaseActivity {
                 mediaUri = getImageUri(DOBActivity.this, imageBitmap);
             }
         }
-        if (mediaUri != null) {
-            CropImage.activity(mediaUri)
-                    .setAspectRatio(1, 1)  // Cropping to square aspect ratio
-                    .start(this);
-        } else {
-            Toast.makeText(this, "Failed to get image URI", Toast.LENGTH_SHORT).show();
-        }
-    }
 
-    private void handleCroppedImageResult(Intent data) {
-        CropImage.ActivityResult result = CropImage.getActivityResult(data);
-        if (result != null) {
-            mediaUri = result.getUri();
+        if (mediaUri != null) {
+            // Directly load the image into the ImageView without cropping
             imageview.setVisibility(View.VISIBLE);
             Glide.with(this)
                     .load(mediaUri)
                     .into(imageview);
-            uploadImage();
+
+            // Now upload the image
+            //uploadImage();
         } else {
-            Toast.makeText(this, "Failed to get cropped image", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, "Failed to get image URI", Toast.LENGTH_SHORT).show();
         }
     }
 
@@ -554,9 +511,9 @@ public class DOBActivity extends BaseActivity {
                 Toast.makeText(this, "Could not determine file extension", Toast.LENGTH_SHORT).show();
                 return;
             }
+
             StorageReference reference = storageReference.child(System.currentTimeMillis() + "." + fileExtension);
             UploadTask uploadTask = reference.putFile(mediaUri);
-
             uploadTask.continueWithTask(task -> {
                 if (!task.isSuccessful()) {
                     throw task.getException();

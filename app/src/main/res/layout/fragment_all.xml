@@ -34,6 +34,7 @@
 		android:layout_marginHorizontal="10dp"
 		android:gravity="center"
 		android:visibility="gone"
+		android:fontFamily="@font/roboto"
 		android:text="No Chats Avalaible get premium or find a Connections to start a chat! "
 		android:textColor="@color/black"
 		android:textSize="18sp"

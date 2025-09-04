@@ -26,6 +26,7 @@
 				android:layout_gravity="center_horizontal"
 				android:layout_marginTop="50dp"
 				android:text="WeLove"
+				android:fontFamily="@font/poppins_black"
 				android:textColor="@color/black"
 				android:textSize="40sp"
 				android:textStyle="bold" />
@@ -35,6 +36,7 @@
 				android:layout_height="wrap_content"
 				android:layout_gravity="center_horizontal"
 				android:layout_marginBottom="20dp"
+				android:fontFamily="@font/poppins_black"
 				android:text="Connect with people near you"
 				android:textColor="@color/black"
 				android:textSize="16sp" />
@@ -68,6 +70,7 @@
 				android:layout_marginBottom="10dp"
 				android:text="SignUp With"
 				android:textColor="@color/black"
+				android:fontFamily="@font/poppins_black"
 				android:textSize="16sp"
 				android:textStyle="bold" />
 
@@ -82,6 +85,7 @@
 				android:drawableStart="@drawable/gmail"
 				android:gravity="center_vertical"
 				android:text="Email/Password"
+				android:fontFamily="@font/poppins_black"
 				android:paddingStart="15dp"
 				android:drawablePadding="10dp"
 				android:textAllCaps="false"
@@ -100,6 +104,7 @@
 				android:text="Google"
 				android:textAllCaps="false"
 				android:paddingStart="15dp"
+				android:fontFamily="@font/poppins_black"
 				android:drawablePadding="10dp"
 				android:textColor="@color/black"
 				android:textSize="16sp" />
@@ -126,6 +131,7 @@
 					android:layout_marginStart="5dp"
 					android:text="I agree with"
 					android:textColor="@color/black"
+					android:fontFamily="@font/roboto"
 					android:textSize="14sp"
 					android:textStyle="bold" />
 
@@ -136,6 +142,7 @@
 					android:layout_marginStart="2dp"
 					android:text="Terms and Conditions"
 					android:textColor="#556BE2"
+					android:fontFamily="@font/roboto"
 					android:textSize="14sp"
 					android:textStyle="bold" />
 
@@ -154,6 +161,7 @@
 					android:layout_height="wrap_content"
 					android:layout_marginStart="2dp"
 					android:text="Privacy Policy"
+					android:fontFamily="@font/roboto"
 					android:textColor="#556BE2"
 					android:textSize="14sp"
 					android:textStyle="bold" />

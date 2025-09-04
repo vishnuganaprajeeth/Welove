@@ -11,7 +11,7 @@
 		android:layout_width="match_parent"
 		android:layout_height="match_parent"
 		android:layout_margin="15dp"
-		android:scaleType="centerCrop"
+		android:scaleType="center"
 		android:src="@drawable/kajol"
 		app:riv_corner_radius="18sp"
 		tools:ignore="MissingConstraints"

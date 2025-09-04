@@ -20,7 +20,7 @@
 	<color name="button_background_selected">#DCE9CC</color>
 	<color name="tab_text_selected">#3C643D</color>
 	<color name="tab_text_unselected">#000000</color>
-
+	<color name="gray">#808080</color>
 	<color name="primaryDark">#3700B3</color>
 	<color name="accent">#03DAC5</color>
 	<color name="surface">#FFFFFF</color>
@@ -28,16 +28,15 @@
 	<color name="onBackground">#000000</color> <!-- Define colorOnBackground -->
 	<color name="lightblue">#B1E4F6</color>
 	<color name="lightgreen">#F4749F</color>
+	<color name="green_custom">#8CE7B2</color>
 	<color name="gnt_red">#FF0000</color>
 	<color name="pp">#51C1F8</color>
 	<color name="p">#EBA0FF</color>
 	<color name="hot">#F23F3F</color>
-
 	<color name="dark_gold">#D1A04B</color> <!-- Dark Gold -->
 	<color name="deep_red">#EB6477</color> <!-- Deep Red -->
 	<color name="deep_blue">#F2D75E</color> <!-- Deep Blue -->
 	<color name="primary">#0088FF</color>
-
 	<color name="primary_night">#BB86FC</color>
 	<color name="primaryDark_night">#3700B3</color>
 	<color name="accent_night">#03DAC6</color>

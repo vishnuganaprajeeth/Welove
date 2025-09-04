@@ -21,6 +21,7 @@ tools:context=".Profile.RecentPassesActivity">
 		android:theme="@style/ThemeOverlay.AppCompat.Dark.ActionBar"
 		app:navigationIcon="@drawable/ic_back"
 		app:title="Passed Profiles"
+		android:fontFamily="@font/poppins_black"
 		app:titleTextColor="@color/black"
 		app:popupTheme="@style/ThemeOverlay.AppCompat.Light"
 		app:titleTextAppearance="@style/ToolbarTitleStyle" />
@@ -43,6 +44,7 @@ tools:context=".Profile.RecentPassesActivity">
 		android:layout_width="wrap_content"
 		android:layout_height="wrap_content"
 		android:text="User you have passed or disliked."
+		android:fontFamily="@font/roboto"
 		android:layout_gravity="center_vertical"
 		android:layout_marginStart="05dp"
 		/>
